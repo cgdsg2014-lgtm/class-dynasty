@@ -24,6 +24,7 @@
 
 ## 线上与产物
 
+- GitHub Releases：<https://github.com/cgdsg2014-lgtm/class-dynasty/releases/tag/v1.0.4>（已上传 Setup、Portable、Android APK、SHA256SUMS）。
 - GitHub Actions run `52118120926` 部署成功；线上 HTML 已验证含「版本 1.0.4」（HTTP 200）。
 - `ClassDynasty-Setup-1.0.4.exe`：115,457,697 B；SHA-256 `F790318AE10A60D691EA9BE8F799F7939F6458DB7BE23C33E4A85D9D733D7B68`
 - `ClassDynasty-Portable-1.0.4.exe`：105,179,090 B；SHA-256 `B8ABB6495DAE1CA567C0A871616600643D82CD7D9E267668CD63137876D37A27`
