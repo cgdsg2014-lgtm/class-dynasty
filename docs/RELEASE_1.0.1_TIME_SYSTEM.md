@@ -54,4 +54,4 @@
   - `ClassDynasty-Setup-1.0.1.exe`：123,991,612 B；SHA-256 `1DE1FD7A79B0DE4D64AD33899BCF9E92678112EB078EF2509206B7CD6C86E31A`
   - `ClassDynasty-Portable-1.0.1.exe`：113,002,884 B；SHA-256 `C30EA72744C03916CD14A470813C22419416E8BCE2F90A5279D489B142564C77`
   - `ClassDynasty-Android-debug-1.0.1.apk` / `班级王朝-v1.0.1-安卓横屏版.apk`：7,597,369 B；SHA-256 `23455482605A79ABBC8D1E59EA93697C89254757BFC7914DC09BA2EDF5E4538B`
-- 线上：GitHub Pages（class-dynasty）；发布后以 Actions 运行与线上 HTTP 检查为准。
+- 线上：GitHub Pages（class-dynasty）；Actions run `52103715745` 部署成功，线上版本 1.0.1 已用 Chrome 验证（自动时钟、无“下一时段”、SW 就绪）。真实 iPhone/iPad 与中国运营商网络仍未测。

@@ -73,7 +73,7 @@
   - `stage10-auto-lessons-ui.mjs`：08:05 显示“第 1 节课”与林老师教师牌；导入第二周周一 13:29 存档后 13:30 自动弹出数学课小帮手。
   - `stage10-teacher-events-ui.mjs`：13:30 触发、选择帮忙、教师反馈“陈老师”写入班级出勤/反馈折叠区。
   - 旧的手动 E2E 脚本已统一加 `?manual=1`；教师卡等旧流程仍可跑。
-- 线上 GitHub Pages：本次发布后检查；如当次网络不可用，以本地 `dist/` 与 Actions 构建为准。
+- 线上 GitHub Pages：Actions run `52103715745` 部署成功；Chrome 已验证线上版本 1.0.1、自动时钟、无“下一时段”、Service Worker 就绪。真实 iPhone/iPad 与运营商网络仍未测。
 
 ## 已知限制
 
