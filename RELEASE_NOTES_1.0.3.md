@@ -36,7 +36,7 @@
   - `stage10-year-review-ui.mjs`：导入第 1 学年结束存档 → 按钮「查看学年小评」→ 显示学年小评 A·86 分、两学期 A/ S、累计证据 → 点「进入第 2 学年」→ 第 41 天。
   - `stage10-final-ending-ui.mjs`：导入第 12 学期结束存档 → 按钮「查看毕业总评」→ 显示「班长结局 · 领航 / 毕业总评 A·86 分 / 毕业优秀之星」、六个学年 A、六年累计证据、240 校日；无继续按钮。
   - 1.0.2 的自动时钟、床边睡觉、21:59 宵禁 E2E 继续通过。
-- 线上：提交后 GitHub Actions 构建并部署；以 Actions 与线上版本检查为准。
+- 线上：GitHub Actions run `52115219628` 部署成功；Chrome 验证线上版本 1.0.3、默认 2 秒/分钟、菜单三档。
 - 本地产物：
   - `ClassDynasty-Setup-1.0.3.exe`：123,994,882 B；SHA-256 `71F874FE81129D2741F44C95EBC4709290F35AF7FE3338EF7901DA528C25CBB1`
   - `ClassDynasty-Portable-1.0.3.exe`：113,006,422 B；SHA-256 `762BB93E0E9DFF6D36717DD1291AD5DA6FF17563E537DB1D5D21B9E05EF25E98`
