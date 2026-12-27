@@ -1,4 +1,4 @@
-# 班级王朝（Class Dynasty）v1.0.4
+# 班级王朝（Class Dynasty）v1.0.5
 
 ## 网页在线版：不用下载，打开浏览器就能玩
 
@@ -8,15 +8,15 @@
 > 一款以小学班级生活为背景的**校园模拟 + 班级经营 + 轻度策略博弈**游戏。  
 > 你可以在校园里上课、交朋友、接委托、竞选班长、管理班委和提出班级提案；同学B会主动竞选、质询你的承诺，你需要用关系、承诺、情报和行动争取支持。
 
-**正式版版本：1.0.4（2026-12-27）**  
+**正式版版本：1.0.5（2026-12-27）**  
 **存档结构：v5，支持从旧版本迁移**  
 **平台：Windows（Electron）、Android（Capacitor）、Web/PWA（可安装到桌面）**  
 **在线游玩（iPhone/iPad Safari 可直接打开，无需安装或 App Store）：** <https://cgdsg2014-lgtm.github.io/class-dynasty/>  
 在 Safari 中点「分享」→「添加到主屏幕」，即可像 App 一样从主屏幕启动。
 
-**GitHub Releases（1.0.4）：** <https://github.com/cgdsg2014-lgtm/class-dynasty/releases/tag/v1.0.4>（Windows Setup、Windows Portable、Android APK、SHA256SUMS）
+**GitHub Releases（1.0.5，含 F11 全屏修复）：** <https://github.com/cgdsg2014-lgtm/class-dynasty/releases/tag/v1.0.5>（Windows Setup、Windows Portable、Android APK、SHA256SUMS）
 
-**1.0.4 安装包下载（123 云盘，永久）：** <https://1831496483.share.123pan.cn/123pan/iL76jv-tv0XH>（电脑 Setup + 安卓 APK；蓝奏云免费单文件限 100MB，电脑安装包改放 123）
+**1.0.4 旧版安装包下载（123 云盘，永久；1.0.5 请优先用 GitHub Releases）：** <https://1831496483.share.123pan.cn/123pan/iL76jv-tv0XH>（电脑 Setup + 安卓 APK；蓝奏云免费单文件限 100MB，电脑安装包改放 123）
 
 ![教室样板](docs/assets/classroom-sample.png)
 
@@ -26,8 +26,8 @@
 
 在 `release/` 目录：
 
-- `ClassDynasty-Setup-1.0.4.exe`：安装包（推荐）
-- `ClassDynasty-Portable-1.0.4.exe`：免安装单文件版
+- `ClassDynasty-Setup-1.0.5.exe`：安装包（推荐）
+- `ClassDynasty-Portable-1.0.5.exe`：免安装单文件版
 
 > 当前 Windows 包**未做代码签名**，首次运行可能被 SmartScreen 提示“未知发布者”；请确认文件来自本机构建产物。
 
@@ -35,9 +35,9 @@
 
 在 `release/` 目录：
 
-- `班级王朝-v1.0.4-安卓横屏版.apk`（或 `ClassDynasty-Android-debug-1.0.4.apk`）
+- `班级王朝-v1.0.5-安卓横屏版.apk`（或 `ClassDynasty-Android-debug-1.0.5.apk`）
 
-当前安卓包使用 **debug 签名**，可直接安装测试；安装时允许“安装未知来源应用”。**安卓仍使用 debug 包；1.0.4 构建未连接真机或模拟器做安装运行验收**（构建与静态包信息已检查，详见最终报告）。
+当前安卓包使用 **debug 签名**，可直接安装测试；安装时允许“安装未知来源应用”。**安卓仍使用 debug 包；1.0.5 构建未连接真机或模拟器做安装运行验收**（构建与静态包信息已检查，详见最终报告）。
 
 ### Web / PWA
 
@@ -56,6 +56,7 @@ npm run preview   # http://127.0.0.1:4173
 - **时间（1.0.2）**：星露谷式连续时钟，默认 **现实 2 秒 = 游戏 1 分钟**（菜单可切 1/3 秒）；一天 07:30–22:00。每天上午三节、下午三节，每节 40 分钟 + 10 分钟课间；11:30–12:30 午餐，17:00–18:00 课后服务，18:00 正式放学。打开面板、对话或事件时暂停；18:00 后必须走到家里的床边才能睡觉；22:00 前也必须在床边，不在床边时钟会停在宵禁前。
 - **规则时段**：上午/下午/课后仍是三个规则阶段，AP 2/2/1 只在 07:30、13:30、16:00 各发放一次；六节课和课间不刷新 AP、不额外扣精力。
 - **移动**：WASD / 方向键移动；也可以点击门、地点出口、同学和场景物件互动。
+- **Windows 全屏**：Desktop 版按 **F11** 切换全屏，按 **Esc** 退出全屏；安装版与免安装版通用。
 - **上课**：按当天课表上六节课；上课时在教室点击空椅子就座；下课仍站在教室里会被提醒课堂纪律。教师状态牌显示当前节的老师和科目。
 - **班级竞选**：第 3 天放学后首次投票，之后每 10 天改选。你可以选择学风/团结/服务纲领、宣布参选、公开演讲、放风声、向同学请求公开支持；当选后要完成履职目标。
 - **智斗**：同学B有主动议程；你可以查看/核实情报、许下竞选承诺、回应B的公开质询，并在提案时选择原方案或折中版。
@@ -77,6 +78,7 @@ npm run preview   # http://127.0.0.1:4173
 
 ## 4. 1.0.x 版本内容
 
+- **1.0.5**：Windows 桌面版支持 **F11 切换全屏 / Esc 退出全屏**（安装版与免安装版通用）；修复此前只能窗口运行的问题。
 - **1.0.4**：走廊新增可见、可点击的「食堂」入口（在操场与家之间），修复“有食堂按钮但没有入口门”的缺失；食堂场景原有「走廊」出口保持不变。
 - **1.0.3**：每年（2 学期）结束有“学年小评”，可继续；小学六年（12 学期、240 校日）结束触发双结局 + 六年毕业总评；学年小评/毕业总评都显示两学期或六年平均、六维、累计证据与班主任评语。
 - **1.0.2**：默认时间倍率改为 2 秒/游戏分钟（菜单可调 1/2/3 秒）；睡觉改为必须到家中的床边（距床 14 游戏像素内），22:00 不在床边则时钟停在 21:59，走到床边后才强制进入下一天；床边可直接点击睡觉。
@@ -89,12 +91,12 @@ npm run preview   # http://127.0.0.1:4173
 - 存档：v5 迁移、多标签只读保护、自动保存串行化、导出/导入备份。
 - 平台：Windows 安装包/Portable、Android 横屏 APK、Web/PWA。
 
-1.0.4 变更见 [RELEASE_NOTES_1.0.4.md](RELEASE_NOTES_1.0.4.md)；1.0.3 变更见 [RELEASE_NOTES_1.0.3.md](RELEASE_NOTES_1.0.3.md)；1.0.2 变更见 [RELEASE_NOTES_1.0.2.md](RELEASE_NOTES_1.0.2.md)；1.0.1 变更见 [RELEASE_NOTES_1.0.1.md](RELEASE_NOTES_1.0.1.md) 与 [时间系统实施报告](docs/RELEASE_1.0.1_TIME_SYSTEM.md)；1.0.0 变更见 [RELEASE_NOTES_1.0.0.md](RELEASE_NOTES_1.0.0.md) 与 [Stage 10 最终报告](docs/STAGE10_FINAL_REPORT.md)。
+1.0.5 变更见 [RELEASE_NOTES_1.0.5.md](RELEASE_NOTES_1.0.5.md)；1.0.4 变更见 [RELEASE_NOTES_1.0.4.md](RELEASE_NOTES_1.0.4.md)；1.0.3 变更见 [RELEASE_NOTES_1.0.3.md](RELEASE_NOTES_1.0.3.md)；1.0.2 变更见 [RELEASE_NOTES_1.0.2.md](RELEASE_NOTES_1.0.2.md)；1.0.1 变更见 [RELEASE_NOTES_1.0.1.md](RELEASE_NOTES_1.0.1.md) 与 [时间系统实施报告](docs/RELEASE_1.0.1_TIME_SYSTEM.md)；1.0.0 变更见 [RELEASE_NOTES_1.0.0.md](RELEASE_NOTES_1.0.0.md) 与 [Stage 10 最终报告](docs/STAGE10_FINAL_REPORT.md)。
 
 ## 5. 已知限制（请先读）
 
 1. **Android 未在真机/模拟器上运行验收**：本机无连接设备、无可用模拟器；APK 为 debug 签名。正式分发前建议补至少一台 Android 真机验收。
-2. **Windows 包未签名**：SmartScreen 可能提示未知发布者；1.0.4 安装器/Portable 已构建并检查；未重新做 `win-unpacked` 冒烟；没有重复执行安装向导。
+2. **Windows 包未签名**：SmartScreen 可能提示未知发布者；1.0.5 安装器/Portable 已构建并检查；没有重复执行安装向导。
 3. **没有云存档/账号/联机**：Windows 与 Android 存档不互通；不提供多人游戏。
 4. **美术边界**：玩家与同学 A/B/C 使用 v10 角色图；教师立绘（陈老师/林老师/周老师）未接入，教师以姓名、身份、讲台状态牌和对话卡呈现；食堂为原创程序像素占位图；其余既有 7 场景美术沿用。
 5. **教程不是全量强制教学**：已完成首次今日指引、首次上下文小贴士和跳过/重看；HUD 的新手高亮、三席说服/定点投篮的首次打开教学未单独做，游戏内已有面板说明。
@@ -110,7 +112,7 @@ npm run preview   # http://127.0.0.1:4173
 
 请尽量提供：
 
-- 游戏版本（菜单或主界面显示 1.0.4）
+- 游戏版本（菜单或主界面显示 1.0.5）
 - 运行平台（Windows / Android / 浏览器）与分辨率（如 844×390、960×540、1920×1080）
 - 发生问题的场景
 - 复现步骤
@@ -143,7 +145,7 @@ android/         Capacitor Android 壳
 public/          美术、图标、PWA 资源
 tests/           215 项测试
 docs/            阶段报告、意见与验证记录
-release/         1.0.4 安装包/APK 产物（旧版保留作历史）
+release/         1.0.5 安装包/APK 产物（旧版保留作历史）
 ```
 
 ## 9. 许可与素材
@@ -151,4 +153,4 @@ release/         1.0.4 安装包/APK 产物（旧版保留作历史）
 - **源代码：MIT License**，见 [LICENSE](LICENSE)。项目已公开发布在 GitHub：<https://github.com/cgdsg2014-lgtm/class-dynasty>，在线版：<https://cgdsg2014-lgtm.github.io/class-dynasty/>。
 - 角色 v10（玩家/同学 A/B/C）由用户确认的 GPT 行走精灵表加工而来，详见 [角色美术记录](docs/CHARACTER_ART_V10_WALK.md)；场景与家具为项目原有原创程序像素；食堂新增场景为程序像素占位并附生成脚本。
 - 字体与素材来源/许可见 [素材与许可](docs/ASSET_LICENSES.md)。
-- 历史阶段报告（Stage 0–9）统一保留在 `docs/`；本版本以本 README、1.0.4 Release Notes 和时间系统报告为准。
+- 历史阶段报告（Stage 0–9）统一保留在 `docs/`；本版本以本 README、1.0.5 Release Notes 和时间系统报告为准。

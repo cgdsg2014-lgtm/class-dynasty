@@ -237,6 +237,20 @@ function createWindow() {
     event.preventDefault();
   });
 
+  // Windows 桌面版：F11 切换全屏 / 退出全屏（默认菜单已移除，必须自己处理加速键）。
+  win.webContents.on('before-input-event', (event, input) => {
+    if (input.type !== 'keyDown') return;
+    const key = input.key || '';
+    const code = input.code || '';
+    if (key === 'F11' || code === 'F11') {
+      event.preventDefault();
+      win.setFullScreen(!win.isFullScreen());
+    } else if ((key === 'Escape' || key === 'Esc') && win.isFullScreen()) {
+      event.preventDefault();
+      win.setFullScreen(false);
+    }
+  });
+
   void win.loadURL('app://bundle/index.html');
   return win;
 }
