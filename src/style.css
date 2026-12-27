@@ -3197,3 +3197,51 @@ details.class-fold > summary.fold-summary:focus-visible {
 /* 1.0.2 学年结局总评 */
 .ending-copy { display: grid; gap: 6px; padding: 8px 0 4px; }
 .ending-copy .semester-comment { margin: 0; }
+
+
+/* 1.0.5：Electron 全屏时让 16:9 游戏画面填满整个屏幕，HUD 叠在画面上下，不留下大面积绿边 */
+body.is-desktop-fullscreen {
+  overflow: hidden;
+}
+body.is-desktop-fullscreen .game-shell {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+body.is-desktop-fullscreen .stage-frame {
+  width: 100vw;
+  height: 100vh;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  overflow: hidden;
+  background: #0b1a12;
+}
+body.is-desktop-fullscreen .map-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+body.is-desktop-fullscreen .hud-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: rgba(27, 51, 39, 0.92);
+}
+body.is-desktop-fullscreen .hud-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(27, 51, 39, 0.92);
+}
+body.is-desktop-fullscreen .footnote {
+  display: none;
+}

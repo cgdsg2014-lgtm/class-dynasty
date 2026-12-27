@@ -422,6 +422,15 @@ export class App {
     this.render();
     void this.withBusy(() => this.bootstrap());
     this.startClockTicker();
+    this.syncDesktopFullscreenClass();
+    window.addEventListener('resize', () => this.syncDesktopFullscreenClass());
+  }
+
+  /** 仅 Electron 桌面版：进入全屏时让 16:9 游戏画面铺满整个屏幕，避免大面积绿边。 */
+  private syncDesktopFullscreenClass(): void {
+    const platform = (window as unknown as { classDynasty?: { platform?: string } }).classDynasty?.platform;
+    const fullscreen = platform === 'electron' && window.innerWidth >= window.screen.width && window.innerHeight >= window.screen.height;
+    document.body.classList.toggle('is-desktop-fullscreen', fullscreen);
   }
 
   // -------------------------------------------------------------------------

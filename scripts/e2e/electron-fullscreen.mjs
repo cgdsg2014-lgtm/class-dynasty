@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process'; import { setTimeout as delay } from 'node:timers/promises';
+import { spawn } from 'node:child_process'; import { setTimeout as delay } from 'node:timers/promises'; import fs from 'node:fs';
 const EXE='E:/班级王朝/release/win-unpacked/ClassDynasty.exe'; const PORT=9231;
 const env={...process.env}; delete env.ELECTRON_RUN_AS_NODE;
 const getTarget=async()=>{ for(let i=0;i<80;i++){ try{ const l=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json(); const p=l.find(x=>x.type==='page'&&x.url.startsWith('app://bundle')); if(p) return p; }catch{} await delay(250);} throw new Error('no CDP page'); };
@@ -27,6 +27,11 @@ try{
   await keyF11(c,'F11'); await delay(900);
   const full=await size('after F11:');
   if (full.outerH === normal.outerH && full.outerW === normal.outerW) throw new Error('F11 did not change window size');
+  await c.waitFor("document.body.classList.contains('is-desktop-fullscreen')",'fullscreen layout class');
+  const filled=await c.ev("(()=>{const c=document.querySelector('#game-root canvas');const r=c.getBoundingClientRect();const m=document.querySelector('.map-wrap').getBoundingClientRect();return {canvasW:r.width,canvasH:r.height,mapW:m.width,mapH:m.height,cls:document.body.className}})()");
+  console.log('fullscreen layout:', JSON.stringify(filled));
+  if (Math.abs(filled.canvasW - full.innerW) > 2 || Math.abs(filled.canvasH - full.innerH) > 2) throw new Error('game canvas does not fill fullscreen');
+  const shot=await c.send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync('E:/班级王朝/.tmp/landscape-shots/FS1-fullscreen.png',Buffer.from(shot.data,'base64'));
   await keyF11(c,'Escape'); await delay(900);
   const escaped=await size('after Esc:');
   if (escaped.outerH !== normal.outerH || escaped.outerW !== normal.outerW) throw new Error('Esc did not restore window size');
