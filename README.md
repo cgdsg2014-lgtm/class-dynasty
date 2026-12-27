@@ -118,7 +118,7 @@ npm test            # Vitest
 npm run dist:win    # Windows 安装包 + Portable
 ```
 
-- 单元/回归测试：**25 个测试文件，202 项通过**。
+- 单元/回归测试：**27 个测试文件，215 项通过**。
 - E2E：844×390 真实 Chrome 端到端脚本（教程、图书馆、食堂午餐、智斗承诺/质询/情报/提案、教师事件、多标签存档锁等）；960×540 和 1920×1080 布局检查；Windows 打包版 Electron 启动/存档/重启读档冒烟。
 - 规则内核在 `src/core/`（纯 TypeScript，不依赖 Phaser/DOM/Node），Phaser 仅负责场景表现；内容在 `src/content/`。
 - 开发记录与 ChatGPT 意见：[Stage 10 进度](docs/STAGE10_PROGRESS.md)、[ChatGPT 1.0 最终意见](docs/GPT_1.0_FINAL_REVIEW_2026-12-27.md)、[开发日志](docs/DEVELOPMENT_LOG.md)、[素材与许可](docs/ASSET_LICENSES.md)。
@@ -134,13 +134,14 @@ src/ui/          DOM 面板与控制器
 electron/        Windows 壳与本地存档
 android/         Capacitor Android 壳
 public/          美术、图标、PWA 资源
-tests/           202 项测试
+tests/           215 项测试
 docs/            阶段报告、意见与验证记录
 release/         1.0.4 安装包/APK 产物（旧版保留作历史）
 ```
 
 ## 9. 许可与素材
 
+- **源代码：MIT License**，见 [LICENSE](LICENSE)。项目已公开发布在 GitHub：<https://github.com/cgdsg2014-lgtm/class-dynasty>，在线版：<https://cgdsg2014-lgtm.github.io/class-dynasty/>。
 - 角色 v10（玩家/同学 A/B/C）由用户确认的 GPT 行走精灵表加工而来，详见 [角色美术记录](docs/CHARACTER_ART_V10_WALK.md)；场景与家具为项目原有原创程序像素；食堂新增场景为程序像素占位并附生成脚本。
 - 字体与素材来源/许可见 [素材与许可](docs/ASSET_LICENSES.md)。
 - 历史阶段报告（Stage 0–9）统一保留在 `docs/`；本版本以本 README、1.0.4 Release Notes 和时间系统报告为准。
