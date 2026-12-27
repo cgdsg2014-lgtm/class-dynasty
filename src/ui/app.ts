@@ -30,11 +30,12 @@ import { finishDebate, startDebate } from '../core/debate';
 import { applyForCommittee, performCommitteeDuty, proposePolicy, proposeRecall } from '../core/council';
 import { consultTeacher } from '../core/school';
 import { classPhaseLabel, getClassBell, teacherAtPodium } from '../core/classLife';
-import { canChooseSleep, clockLabel, crossedScheduleCheckpoint, getClockMinutes, scheduleLabelAt } from '../core/clock';
+import { canChooseSleep, clockLabel, crossedScheduleCheckpoint, DAY_END_CLOCK, getClockMinutes, scheduleLabelAt } from '../core/clock';
 import { classSessionAt, classSessionFor } from '../content/classLife';
 import type { ClassSession } from '../content/classLife';
 import { getTeacher } from '../content/teachers';
 import { semesterComment } from '../core/semester';
+import { buildFinalReport, type FinalReport } from '../core/ending';
 import { respondToInvitation, resolveInvitationArrival, type InvitationAction } from '../core/invitations';
 import { isIosLike } from '../platform/pwa/register-pwa';
 import { TUTORIAL_TOPICS, completeTutorialStep, markTutorialTopicSeen, reopenTutorial, skipTutorial } from '../core/tutorial';
@@ -80,7 +81,7 @@ const OBJECT_FLAVOR: Record<string, string> = {
   'office-desk': '办公桌：摊开的作业本、红笔与冒着热气的茶杯。向班主任了解表现可在「班级」面板里进行（需要人在办公室）。',
   'home-computer': '电脑：桌面开着学习计划与班级群的聊天窗口。点击这里打开「行动」。',
   'home-bookshelf': '书架：课本、漫画和一本翻旧了的日记。',
-  'home-bed': '床：晒过太阳的被子，看起来很适合小睡一会儿——不过真正的休息请用「休息片刻」。',
+  'home-bed': '床：晒过太阳的被子。走到床边后，18:00 后可以在这里睡觉；22:00 也必须回到床边。',
   'library-shelf': '书架：文学、历史和习题集按分类码放整齐。可以借阅一本书或查找资料——点击这里打开「行动」。',
   'library-table': '阅读桌（阅读角）：绿罩台灯亮着，桌上摊着一本翻开的书。可以静读自习，或和在场同学阅读分享。',
   'library-globe': '旧地球仪：转动时还能听到轻微的吱呀声。和同学A的学习小组可在「行动」里进行（A在场、好感≥45）。',
@@ -184,8 +185,19 @@ export class App {
   private readonly sleepBtn = mustGet<HTMLButtonElement>('btn-sleep');
   private readonly clockEl = mustGet<HTMLElement>('clock-time');
   private readonly manualMode = new URLSearchParams(window.location.search).has('manual');
+  private readonly clockSpeedSelect = mustGet<HTMLSelectElement>('clock-speed');
+  private secondsPerGameMinute: number = (() => {
+    try {
+      const raw = Number(window.localStorage.getItem('class-dynasty-clock-seconds'));
+      return raw === 1 || raw === 2 || raw === 3 ? raw : 2;
+    } catch {
+      return 2;
+    }
+  })();
   private clockTimer: number | undefined;
   private clockTickRunning = false;
+  private nearbyObjectId: string | null = null;
+  private lateNightNoticeShown = false;
   private readonly artBadgeEl = mustGet<HTMLElement>('art-badge');
   private readonly drawerEl = mustGet<HTMLElement>('drawer');
   private readonly eventBoxEl = mustGet<HTMLElement>('event-box');
@@ -245,9 +257,25 @@ export class App {
     if (seatId !== null) this.queueTutorialTopic('seat');
   };
 
+  private readonly handleCampusProximity = (event: Event): void => {
+    const detail = (event as CustomEvent<{ objectId?: string | null }>).detail;
+    const next = detail?.objectId === 'home-bed' ? 'home-bed' : null;
+    if (this.nearbyObjectId === next) return;
+    this.nearbyObjectId = next;
+    this.updateNextButton();
+  };
+
   private readonly handleCampusObject = (event: Event): void => {
     const objectId = readStringDetail(event, 'objectId');
     if (objectId === null) return;
+    if (objectId === 'home-bed') {
+      if (!this.isAtBed()) {
+        this.toast('先走到床边，才能上床睡觉。');
+        return;
+      }
+      this.onSleep();
+      return;
+    }
     let text = OBJECT_FLAVOR[objectId] ?? '这里看起来有些特别。';
     const currentLesson = this.currentClassSession();
     if (objectId === 'podium' && teacherAtPodium(this.state) && currentLesson !== null) {
@@ -282,6 +310,19 @@ export class App {
     this.audio.init();
     this.nextBtn.addEventListener('click', () => this.onAdvance());
     this.sleepBtn.addEventListener('click', () => this.onSleep());
+    this.clockSpeedSelect.value = String(this.secondsPerGameMinute);
+    this.clockSpeedSelect.addEventListener('change', () => {
+      const raw = Number(this.clockSpeedSelect.value);
+      if (raw !== 1 && raw !== 2 && raw !== 3) return;
+      this.secondsPerGameMinute = raw;
+      try { window.localStorage.setItem('class-dynasty-clock-seconds', String(raw)); } catch { /* 忽略隐私模式 */ }
+      if (this.clockTimer !== undefined) {
+        window.clearInterval(this.clockTimer);
+        this.clockTimer = undefined;
+        this.startClockTicker();
+      }
+      this.updateNextButton();
+    });
     mustGet<HTMLButtonElement>('btn-new').addEventListener('click', () => this.onNewGame());
     mustGet<HTMLButtonElement>('btn-tutorial-review').addEventListener('click', () => this.onTutorialReview());
     this.teacherMarkerEl.addEventListener('click', () => this.openTeacherCard());
@@ -375,6 +416,7 @@ export class App {
     window.addEventListener(CAMPUS_EVENTS.npc, this.handleCampusNpc);
     window.addEventListener(CAMPUS_EVENTS.exit, this.handleCampusExit);
     window.addEventListener(CAMPUS_EVENTS.object, this.handleCampusObject);
+    window.addEventListener(CAMPUS_EVENTS.proximity, this.handleCampusProximity);
     window.addEventListener(CAMPUS_EVENTS.seat, this.handleCampusSeat);
 
     this.render();
@@ -589,6 +631,7 @@ export class App {
     this.state = result.state;
     this.dialogueNpcId = null;
     this.playerSeatId = null;
+    this.nearbyObjectId = null;
     if (locationId === 'library') this.queueTutorialTopic('library');
     if (locationId === 'cafeteria') this.queueTutorialTopic('cafeteria');
     let arrivalNpcId: string | null = null;
@@ -1433,6 +1476,11 @@ export class App {
   }
 
   private renderSemesterSummary(): void {
+    const finalReport = buildFinalReport(this.state);
+    if (finalReport !== null) {
+      this.renderFinalReport(finalReport);
+      return;
+    }
     const sem = this.state.semester;
     const evaluation = sem.evaluation;
     if (evaluation === null) return;
@@ -1517,6 +1565,98 @@ export class App {
       scoreRow,
       el('p', { className: 'semester-comment', text: semesterComment(evaluation) }),
       el('div', { className: 'semester-section-title', text: '六项表现' }),
+      dimsWrap,
+      evidence,
+      actions,
+      note,
+    );
+  }
+
+  private renderFinalReport(report: FinalReport): void {
+    const closeBtn = button('×', {
+      className: 'close-btn semester-close',
+      attrs: { 'aria-label': '关闭学年总评' },
+    });
+    closeBtn.addEventListener('click', () => this.closeSemesterSummary());
+
+    const head = el('div', { className: 'semester-head' }, [
+      el('div', {}, [
+        el('p', { className: 'semester-kicker', text: '一学年结束 · 结局' }),
+        el('h2', { className: 'semester-title', text: report.endingTitle }),
+        el('p', { className: 'semester-range', text: `第 1–${report.totalDays} 校日 · ${report.semesters.length} 个学期` }),
+      ]),
+      closeBtn,
+    ]);
+
+    const verdict = el('div', { className: 'semester-verdict' }, [
+      el('span', { className: `semester-grade grade-${report.overallGrade.toLowerCase()}`, text: report.overallGrade }),
+      el('div', { className: 'semester-verdict-copy' }, [
+        el('p', { className: 'semester-verdict-label', text: `学年总评 ${report.overallGrade} · ${report.overallScore} 分` }),
+        el('h3', { className: 'semester-main-title', text: report.overallTitle }),
+        el('p', { className: 'semester-extra-titles', text: report.endingSubtitle }),
+      ]),
+    ]);
+    const scoreRow = el('div', { className: 'semester-score-row' }, [
+      el('div', { className: 'semester-score' }, [
+        el('span', { className: 'semester-score-number', text: String(report.overallScore) }),
+        el('span', { className: 'semester-score-unit', text: '分' }),
+      ]),
+      verdict,
+    ]);
+
+    const dims: Array<[keyof FinalReport['dimensions'], string]> = [
+      ['academic', '学习表现'],
+      ['influence', '班级影响'],
+      ['responsibility', '责任担当'],
+      ['reliability', '诚实守信'],
+      ['empathy', '友善互助'],
+      ['discipline', '课堂纪律'],
+    ];
+    const dimsWrap = el('div', { className: 'semester-dims' });
+    for (const [key, label] of dims) {
+      const value = report.dimensions[key];
+      const bar = el('div', { className: 'semester-bar' }, [el('span', { className: `semester-bar-fill grade-${report.overallGrade.toLowerCase()}` })]);
+      const fill = bar.firstElementChild as HTMLElement | null;
+      if (fill !== null) fill.style.width = `${Math.max(0, Math.min(100, value))}%`;
+      dimsWrap.append(
+        el('div', { className: 'semester-dim' }, [
+          el('span', { className: 'semester-dim-label', text: label }),
+          bar,
+          el('span', { className: 'semester-dim-score', text: String(value) }),
+        ]),
+      );
+    }
+
+    const copies = el(
+      'div',
+      { className: 'ending-copy' },
+      report.endingParagraphs.map((text) => el('p', { className: 'semester-comment', text })),
+    );
+    const evidence = el(
+      'div',
+      { className: 'semester-evidence-block' },
+      [
+        el('h3', { className: 'semester-section-title', text: '总评依据' }),
+        el('ul', { className: 'semester-evidence' }, report.evidence.map((text) => el('li', { text }))),
+      ],
+    );
+
+    const restartBtn = button('重新开始', { className: 'semester-restart' });
+    restartBtn.addEventListener('click', () => this.onRestartFromSemester());
+    const actions = el('div', { className: 'semester-actions' }, [restartBtn]);
+    const note = el('p', {
+      className: 'semester-note',
+      text: '一学年的两个学期已经结束，这个存档不能再继续下一学期。可以重新开始，体验另一条结局；也可以关闭后随时回来查看总评。',
+    });
+
+    this.semesterPanelEl.replaceChildren(
+      head,
+      scoreRow,
+      el('div', { className: 'semester-section-title', text: '一学年的故事' }),
+      copies,
+      el('div', { className: 'semester-section-title', text: '班主任总评' }),
+      el('p', { className: 'semester-comment', text: report.teacherComment }),
+      el('div', { className: 'semester-section-title', text: '六项学年表现' }),
       dimsWrap,
       evidence,
       actions,
@@ -1810,9 +1950,10 @@ export class App {
       this.sleepBtn.hidden = true;
       this.nextBtn.hidden = false;
       if (completed) {
-        this.nextBtn.textContent = '查看学期总结';
+        const final = buildFinalReport(this.state);
+        this.nextBtn.textContent = final === null ? '查看学期总结' : '查看学年结局与总评';
         this.nextBtn.disabled = this.busy;
-        this.nextBtn.title = `查看第 ${this.state.semester.index} 学期总结`;
+        this.nextBtn.title = final === null ? `查看第 ${this.state.semester.index} 学期总结` : '查看一学年的结局与总评';
         return;
       }
       this.nextBtn.textContent = '下一时段 ▸';
@@ -1821,20 +1962,41 @@ export class App {
       return;
     }
     if (completed) {
+      const final = buildFinalReport(this.state);
       this.sleepBtn.hidden = true;
       this.nextBtn.hidden = false;
-      this.nextBtn.textContent = '查看学期总结';
+      this.nextBtn.textContent = final === null ? '查看学期总结' : '查看学年结局与总评';
       this.nextBtn.disabled = this.busy;
-      this.nextBtn.title = `查看第 ${this.state.semester.index} 学期总结`;
+      this.nextBtn.title = final === null ? `查看第 ${this.state.semester.index} 学期总结` : '查看一学年的结局与总评';
       return;
     }
     this.nextBtn.hidden = true;
     const clock = getClockMinutes(this.state);
     const atAfterSchool = this.state.period === 'afterSchool';
+    const atBed = this.isAtBed();
     this.sleepBtn.hidden = !atAfterSchool;
-    this.sleepBtn.disabled = this.busy || this.state.currentEventId !== null || this.state.finished || !canChooseSleep(clock);
-    this.sleepBtn.textContent = this.sleepBtn.disabled && atAfterSchool && clock < 18 * 60 ? '18:00 后可睡觉' : '睡觉，进入下一天 ▸';
-    this.sleepBtn.title = this.sleepBtn.disabled ? '18:00 后可以主动睡觉；22:00 会自动睡觉' : '提前结束今天，进入下一天';
+    const hardBusy = this.busy || this.state.currentEventId !== null || this.state.finished;
+    if (clock < 18 * 60) {
+      this.sleepBtn.disabled = true;
+      this.sleepBtn.textContent = '18:00 后可睡觉';
+      this.sleepBtn.title = '18:00 放学后，走到家里的床边才能睡觉';
+    } else if (!atBed) {
+      this.sleepBtn.disabled = true;
+      this.sleepBtn.textContent = '到床边才能睡觉';
+      this.sleepBtn.title = '要走到家里的床旁边（床的 14 像素内）才能睡觉；22:00 也必须在床边';
+    } else if (!canChooseSleep(clock)) {
+      this.sleepBtn.disabled = true;
+      this.sleepBtn.textContent = '22:00 到了，马上睡';
+      this.sleepBtn.title = '到了宵禁时间，时钟停在 22:00；请在床边睡觉';
+    } else {
+      this.sleepBtn.disabled = hardBusy;
+      this.sleepBtn.textContent = hardBusy ? '现在不能睡觉' : '睡觉，进入下一天 ▸';
+      this.sleepBtn.title = '在床边提前结束今天，进入下一天';
+    }
+  }
+
+  private isAtBed(): boolean {
+    return this.state.locationId === 'home' && this.nearbyObjectId === 'home-bed';
   }
 
   // -------------------------------------------------------------------------
@@ -1850,7 +2012,7 @@ export class App {
 
   private startClockTicker(): void {
     if (this.manualMode || this.clockTimer !== undefined) return;
-    this.clockTimer = window.setInterval(() => this.tickClock(), 1000);
+    this.clockTimer = window.setInterval(() => this.tickClock(), Math.max(500, this.secondsPerGameMinute * 1000));
   }
 
   private clockPaused(): boolean {
@@ -1870,6 +2032,16 @@ export class App {
     if (this.manualMode || this.clockTickRunning || this.clockPaused()) return;
     const before = this.state;
     const beforeClock = getClockMinutes(before);
+    // 22:00 宵禁：不在床边时时钟停在 21:59/22:00，不自动睡；走到床边后才允许进入睡觉。
+    if (beforeClock >= DAY_END_CLOCK - 1 && !this.isAtBed()) {
+      if (!this.lateNightNoticeShown) {
+        this.lateNightNoticeShown = true;
+        this.toast('22:00 了，回到床旁边才能睡觉。');
+        this.updateNextButton();
+      }
+      return;
+    }
+    this.lateNightNoticeShown = false;
     this.clockTickRunning = true;
     try {
       const result = advanceClockMinutes(before, this.content, 1);
@@ -1917,6 +2089,10 @@ export class App {
 
   private onSleep(): void {
     if (this.manualMode) return;
+    if (!this.isAtBed()) {
+      this.showError('要走到家里的床边才能睡觉');
+      return;
+    }
     const before = this.state;
     const result = sleepToNextDay(this.state, this.content);
     if (result.error !== null) {

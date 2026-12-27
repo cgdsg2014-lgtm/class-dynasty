@@ -20,6 +20,8 @@ export const CAMPUS_EVENTS = {
   exit: 'campus:exit',
   /** 场景 → App：玩家点击/靠近可互动物件（教室/走廊/各场景的家具、设备）；detail = { objectId }。 */
   object: 'campus:object',
+  /** 场景 → App：玩家是否靠近床（用于“必须到床附近才能睡觉”）；detail = { objectId: 'home-bed' | null }。 */
+  proximity: 'campus:proximity',
 } as const;
 
 export interface CampusNpcView {
@@ -59,4 +61,9 @@ export interface CampusExitEventDetail {
 
 export interface CampusObjectEventDetail {
   objectId: string;
+}
+
+export interface CampusProximityEventDetail {
+  /** 当前靠近的可睡觉互动物件；null=不在床附近。 */
+  objectId: 'home-bed' | null;
 }

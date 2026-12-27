@@ -23,7 +23,17 @@ try{
  await ev("document.getElementById('btn-confirm-yes')?.click()"); await delay(900);
  await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
  const evening=await ev("({day:document.getElementById('day')?.textContent,period:document.getElementById('period')?.textContent,clock:document.getElementById('clock-time')?.textContent,nextHidden:document.getElementById('btn-next')?.hidden,sleepHidden:document.getElementById('btn-sleep')?.hidden,sleepText:document.getElementById('btn-sleep')?.textContent,sleepDisabled:document.getElementById('btn-sleep')?.disabled,classState:document.getElementById('class-state')?.textContent})");
- console.log('evening:', JSON.stringify(evening));
+ console.log('evening (far from bed):', JSON.stringify(evening));
+ // 必须走到床边才能睡：先在远处点一次睡觉按钮，不应生效。
+ await ev("document.getElementById('btn-sleep')?.click()"); await delay(400);
+ console.log('still day1 far from bed:', await ev("document.getElementById('day')?.textContent"));
+ const canvas=await ev(`(()=>{const c=document.querySelector('#game-root canvas');const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};})()`);
+ const bx=canvas.x+canvas.w*(160/512), by=canvas.y+canvas.h*(205/288);
+ await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:bx,y:by});
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',x:bx,y:by,button:'left',clickCount:1});
+ await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:bx,y:by,button:'left',clickCount:1});
+ await wait("document.getElementById('btn-sleep')?.textContent.includes('睡觉，进入下一天') && document.getElementById('btn-sleep')?.disabled === false",'walk near bed',9000);
+ console.log('at bed:', JSON.stringify(await ev("({clock:document.getElementById('clock-time')?.textContent,sleepText:document.getElementById('btn-sleep')?.textContent,sleepDisabled:document.getElementById('btn-sleep')?.disabled})")));
  await ev("document.getElementById('btn-sleep')?.click()"); await delay(1000);
  const woke=await ev("({day:document.getElementById('day')?.textContent,period:document.getElementById('period')?.textContent,clock:document.getElementById('clock-time')?.textContent,nextHidden:document.getElementById('btn-next')?.hidden,sleepHidden:document.getElementById('btn-sleep')?.hidden,ap:document.getElementById('ap')?.textContent,energy:document.getElementById('energy')?.textContent})");
  console.log('after sleep:', JSON.stringify(woke));

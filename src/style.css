@@ -3190,3 +3190,10 @@ details.class-fold > summary.fold-summary:focus-visible {
 }
 .next-btn[hidden] { display: none !important; }
 .sleep-btn { background: linear-gradient(#e9b75f, #d79a3d); color: #2e2418; }
+
+/* Stage 1.0.2：时间速度设置 */
+.clock-speed { min-width: 180px; max-width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #b99d74; background: #fffaf0; color: #2e2418; font: inherit; }
+
+/* 1.0.2 学年结局总评 */
+.ending-copy { display: grid; gap: 6px; padding: 8px 0 4px; }
+.ending-copy .semester-comment { margin: 0; }

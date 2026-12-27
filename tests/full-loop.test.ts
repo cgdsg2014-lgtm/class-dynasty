@@ -100,6 +100,7 @@ describe('1.0 发布验收：完整流程闭环', () => {
     s = runUntil(declared.state, (state) => state.politics.lastElection !== null, 60);
     expect(s.politics.lastElection?.term).toBe(1);
     expect(s.politics.holder).toBe('player');
+    expect(s.flags['career:monitorTerms']).toBeGreaterThanOrEqual(1);
 
     s = runUntil(s, (state) => state.finished, 300);
     expect(s.finished).toBe(true);

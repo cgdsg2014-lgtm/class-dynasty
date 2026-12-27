@@ -994,6 +994,17 @@ export function resolveElection(state: GameState, content: GameContent): Politic
           : null,
     },
   };
+  if (winner === 'player') {
+    // 总评结局用：记录玩家这一学年当上班长的届数（普通 flags，跨学期保留）。
+    const previous = next.flags['career:monitorTerms'];
+    next = {
+      ...next,
+      flags: {
+        ...next.flags,
+        'career:monitorTerms': (typeof previous === 'number' ? previous : 0) + 1,
+      },
+    };
+  }
   next = addChronicle(next, 'politics', summary);
   notices.push(summary);
   return { state: next, error: null, notices };

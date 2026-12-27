@@ -455,3 +455,12 @@ pm run build 通过。
 - 存档仍v5；clockMinutes缺失时按period补齐；旧档兼容。URL `?manual=1` 仅用于回归 E2E。
 - 验证：`npm run verify` 通过；自动时钟、六节课/教师牌、13:30教师事件/18:05睡觉 E2E通过（见 docs/RELEASE_1.0.1_TIME_SYSTEM.md）。Windows 1.0.1 构建、Android 1.0.1 构建、Pages 部署记录见 release/ 与 Actions。
 - 未做：行动固定分钟消耗、每节课独立小游戏、教师逐分钟AI、倍率、GPT“7入口→4入口”降噪；三个空档仍是占位作息。
+
+## 1.0.2 — 时间倍率放慢 + 必须到床边睡觉（2026-12-27，当前状态）
+
+- 用户反馈 1.0.1 的 1 秒/游戏分钟太快；ChatGPT 旧会话、新会话、直接打开均 ERR_TIMED_OUT，按同一口径算表后把默认改为 2 秒/游戏分钟（在校约21分、整日约29分），菜单新增 1/2/3 秒三档（localStorage 保存，不写存档）。只改 tick 间隔，clockMinutes/日程/AP/旧档不变。
+- 睡觉改为必须到家中床边（床矩形 14 游戏像素内）：HUD 睡眠按钮远床禁用显示“到床边才能睡觉”；走到床边后可直接点击床或点睡觉按钮；18:00 前不可睡；21:59 不在床边则时钟停在 21:59 并提示，走到床边后才在 22:00 强制睡觉。CampusScene 新增 campus:proximity 事件；App 跟踪 nearbyObjectId、isAtBed、tick 宵禁守卫、onSleep 校验、床边点击床睡眠。
+- 验证：209 tests、npm run verify 通过；auto-clock E2E 在远离床时点击睡觉无效、走到床边后睡到第2天；late-night-bed E2E 在 21:59 远离床等 4.2 秒仍停第1天，走到床边后 22:00 自动进入第2天；六节课/教师事件 E2E 继续通过。
+- 用户选择结局方案 3 + 总评：一学年（2学期）结束后进入双结局（当选过班长→班长结局·领航；未当选→同学结局·同行）+ 学年总评（两学期平均六维/总评、累计证据、班主任总评、两学期评级），结局后不能再继续第3学期（continueSemester 拒绝）；resolveElection 记录 career:monitorTerms。新增 ending.ts、ending.test.ts（4项）与 final-ending E2E；全量 27 文件/213 tests。
+- 版本 1.0.2；Android versionCode 10002；Windows/Android 1.0.2 产物重建；Pages 部署见 Actions。
+- 仍未做：行动固定分钟消耗、课上小游戏/教师逐分钟AI、7→4 降噪、真机验收；GPT 连上后可再复核 2s 默认值。

@@ -110,6 +110,8 @@ const THEME_STYLE: Record<string, { wall: number; floor: number; floorAlt: numbe
 export class CampusScene extends Phaser.Scene {
   private view: CampusView | null = null;
   private currentLocationId: string | null = null;
+  /** 玩家是否靠近家中的床（用于睡觉限制）。 */
+  private nearBed = false;
   private isClassroom = true;
   /** 当主题属于新美术场景（走廊/操场/办公室/家中/图书馆/天台）时的布局。 */
   private sceneLayout: SceneLayout | null = null;
@@ -180,6 +182,7 @@ export class CampusScene extends Phaser.Scene {
   create(): void {
     this.view = null;
     this.currentLocationId = null;
+    this.nearBed = false;
     this.worldObjects = [];
     this.npcHits = [];
     this.objectHits = [];
@@ -281,6 +284,7 @@ export class CampusScene extends Phaser.Scene {
     this.updateNpcFacing();
     const target = this.nearestInteractable();
     this.updatePrompt(target);
+    this.updateBedProximity();
 
     if (target !== null && this.keys !== null && Phaser.Input.Keyboard.JustDown(this.keys.interact)) {
       this.triggerInteractable(target);
@@ -369,6 +373,7 @@ export class CampusScene extends Phaser.Scene {
     this.bounds = this.isClassroom ? CLASSROOM_BOUNDS : (this.sceneLayout?.bounds ?? OTHER_BOUNDS);
 
     if (locationChanged) {
+      if (this.nearBed) this.setNearBed(false);
       const spawn = this.isClassroom ? CLASSROOM_SPAWN : (this.sceneLayout?.spawn ?? OTHER_SPAWN);
       this.player.setPosition(spawn.x, spawn.y);
       this.playerShadow.setPosition(spawn.x, spawn.y - 1);
@@ -720,6 +725,30 @@ export class CampusScene extends Phaser.Scene {
     }
 
     return null;
+  }
+
+  private setNearBed(near: boolean): void {
+    if (this.nearBed === near) return;
+    this.nearBed = near;
+    window.dispatchEvent(
+      new CustomEvent(CAMPUS_EVENTS.proximity, {
+        detail: { objectId: near ? 'home-bed' : null },
+      }),
+    );
+  }
+
+  /** 床的“附近”沿用场景交互距离：距床矩形边缘 14 游戏像素内。 */
+  private updateBedProximity(): void {
+    let near = false;
+    if (this.currentLocationId === 'home') {
+      const bed = this.objectHits.find((item) => item.objectId === 'home-bed');
+      if (bed !== undefined) {
+        const nx = Phaser.Math.Clamp(this.player.x, bed.x1, bed.x2);
+        const ny = Phaser.Math.Clamp(this.player.y, bed.y1, bed.y2);
+        near = Math.hypot(this.player.x - nx, this.player.y - ny) <= 14;
+      }
+    }
+    this.setNearBed(near);
   }
 
   private updatePrompt(target: Interactable | null): void {

@@ -6,7 +6,7 @@ import type { GameConfig } from '../core/types';
  */
 export const GAME_CONFIG: GameConfig = {
   title: '班级王朝',
-  version: '1.0.1',
+  version: '1.0.2',
   daysPerWeek: 5,
   actionPoints: { morning: 2, afternoon: 2, afterSchool: 1 },
   startLocationId: 'classroom',

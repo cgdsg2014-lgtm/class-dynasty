@@ -63,6 +63,7 @@ import {
   runPoliticsTick,
 } from './politics';
 import { applyClassroomStandingPenalty } from './classLife';
+import { FINAL_SEMESTER_INDEX } from './ending';
 import {
   AFTERNOON_START_CLOCK,
   AFTER_SCHOOL_START_CLOCK,
@@ -417,6 +418,9 @@ export function advancePeriod(
 export function continueSemester(state: GameState, content: GameContent): RuleResult {
   if (state.semester.status !== 'completed' || !state.finished) {
     return fail(state, '当前没有已结束的学期');
+  }
+  if (state.semester.index >= FINAL_SEMESTER_INDEX) {
+    return fail(state, '一学年的两个学期已经结束，请查看学年结局与总评');
   }
   const nextDay = state.semester.endDay + 1;
   const preservedFlags: Record<string, FlagValue> = {};
