@@ -464,3 +464,12 @@ pm run build 通过。
 - 用户选择结局方案 3 + 总评：一学年（2学期）结束后进入双结局（当选过班长→班长结局·领航；未当选→同学结局·同行）+ 学年总评（两学期平均六维/总评、累计证据、班主任总评、两学期评级），结局后不能再继续第3学期（continueSemester 拒绝）；resolveElection 记录 career:monitorTerms。新增 ending.ts、ending.test.ts（4项）与 final-ending E2E；全量 27 文件/213 tests。
 - 版本 1.0.2；Android versionCode 10002；Windows/Android 1.0.2 产物重建；Pages 部署见 Actions。
 - 仍未做：行动固定分钟消耗、课上小游戏/教师逐分钟AI、7→4 降噪、真机验收；GPT 连上后可再复核 2s 默认值。
+
+## 1.0.3 — 每年小评 + 六年毕业大评（2026-12-27，当前状态）
+
+- 用户要求“每年一小评 六年毕业一大评”，把 1.0.2 的一学年结局扩展为小学 6 学年=12 学期=240 校日：第 2/4/6/8/10 学期结束触发学年小评（可继续下一年）；第 12 学期结束触发六年毕业大评+双结局（班长/同学）；`FINAL_SEMESTER_INDEX` 改为 12；`continueSemester` 到第 12 学期后才拒绝。
+- 新增 `buildYearReport`（两学期平均、六维、累计证据、班主任小评）与 App `renderYearReport`；毕业总评按 12 学期平均，显示六个学年评级、六年累计证据、毕业评级/称号、班主任毕业总评；按钮文案改为“查看学年小评/查看毕业总评”。
+- 存档仍 v5；1.0.2 一学年结局存档现在进入第 1 学年小评并可继续；`career:monitorTerms` 跨年累计当选班长届数。
+- 测试：27 文件/214 项；新增 year-review E2E（第1学年小评→第41天）；final-ending E2E 改为 12 学期/240 校日；自动时钟、床边睡觉、21:59 宵禁 E2E 继续通过。
+- 版本 1.0.3；Windows/Android 1.0.3 产物重建；Pages run 见 Actions。
+- 未做：行动分钟消耗、课堂小游戏/教师逐分钟AI、7→4降噪、真机。

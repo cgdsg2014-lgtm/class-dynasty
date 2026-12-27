@@ -35,7 +35,7 @@ import { classSessionAt, classSessionFor } from '../content/classLife';
 import type { ClassSession } from '../content/classLife';
 import { getTeacher } from '../content/teachers';
 import { semesterComment } from '../core/semester';
-import { buildFinalReport, type FinalReport } from '../core/ending';
+import { buildFinalReport, buildYearReport, type FinalReport, type YearReport } from '../core/ending';
 import { respondToInvitation, resolveInvitationArrival, type InvitationAction } from '../core/invitations';
 import { isIosLike } from '../platform/pwa/register-pwa';
 import { TUTORIAL_TOPICS, completeTutorialStep, markTutorialTopicSeen, reopenTutorial, skipTutorial } from '../core/tutorial';
@@ -1481,6 +1481,11 @@ export class App {
       this.renderFinalReport(finalReport);
       return;
     }
+    const yearReport = buildYearReport(this.state);
+    if (yearReport !== null) {
+      this.renderYearReport(yearReport);
+      return;
+    }
     const sem = this.state.semester;
     const evaluation = sem.evaluation;
     if (evaluation === null) return;
@@ -1572,6 +1577,93 @@ export class App {
     );
   }
 
+  private renderYearReport(report: YearReport): void {
+    const closeBtn = button('×', {
+      className: 'close-btn semester-close',
+      attrs: { 'aria-label': `关闭第 ${report.year} 学年小评` },
+    });
+    closeBtn.addEventListener('click', () => this.closeSemesterSummary());
+
+    const head = el('div', { className: 'semester-head' }, [
+      el('div', {}, [
+        el('p', { className: 'semester-kicker', text: `第 ${report.year} 学年 · 学年小评` }),
+        el('h2', { className: 'semester-title', text: `第 ${report.year} 学年的成长` }),
+        el('p', { className: 'semester-range', text: `第 ${report.startSemester}–${report.endSemester} 学期 · 共 ${report.totalDays} 校日` }),
+      ]),
+      closeBtn,
+    ]);
+
+    const verdict = el('div', { className: 'semester-verdict' }, [
+      el('span', { className: `semester-grade grade-${report.overallGrade.toLowerCase()}`, text: report.overallGrade }),
+      el('div', { className: 'semester-verdict-copy' }, [
+        el('p', { className: 'semester-verdict-label', text: `学年小评 ${report.overallGrade} · ${report.overallScore} 分` }),
+        el('h3', { className: 'semester-main-title', text: report.overallTitle }),
+        el('p', { className: 'semester-extra-titles', text: '这是一次学年小评；六年级毕业时还会有一次六年毕业大评。' }),
+      ]),
+    ]);
+    const scoreRow = el('div', { className: 'semester-score-row' }, [
+      el('div', { className: 'semester-score' }, [
+        el('span', { className: 'semester-score-number', text: String(report.overallScore) }),
+        el('span', { className: 'semester-score-unit', text: '分' }),
+      ]),
+      verdict,
+    ]);
+
+    const dims: Array<[keyof YearReport['dimensions'], string]> = [
+      ['academic', '学习表现'],
+      ['influence', '班级影响'],
+      ['responsibility', '责任担当'],
+      ['reliability', '诚实守信'],
+      ['empathy', '友善互助'],
+      ['discipline', '课堂纪律'],
+    ];
+    const dimsWrap = el('div', { className: 'semester-dims' });
+    for (const [key, label] of dims) {
+      const value = report.dimensions[key];
+      const bar = el('div', { className: 'semester-bar' }, [el('span', { className: `semester-bar-fill grade-${report.overallGrade.toLowerCase()}` })]);
+      const fill = bar.firstElementChild as HTMLElement | null;
+      if (fill !== null) fill.style.width = `${Math.max(0, Math.min(100, value))}%`;
+      dimsWrap.append(
+        el('div', { className: 'semester-dim' }, [
+          el('span', { className: 'semester-dim-label', text: label }),
+          bar,
+          el('span', { className: 'semester-dim-score', text: String(value) }),
+        ]),
+      );
+    }
+
+    const evidence = el(
+      'div',
+      { className: 'semester-evidence-block' },
+      [
+        el('h3', { className: 'semester-section-title', text: '小评依据' }),
+        el('ul', { className: 'semester-evidence' }, report.evidence.map((text) => el('li', { text }))),
+      ],
+    );
+
+    const continueBtn = button(`进入第 ${report.year + 1} 学年`, { className: 'semester-continue' });
+    continueBtn.addEventListener('click', () => this.onContinueSemester());
+    const restartBtn = button('重新开始', { className: 'semester-restart' });
+    restartBtn.addEventListener('click', () => this.onRestartFromSemester());
+    const actions = el('div', { className: 'semester-actions' }, [continueBtn, restartBtn]);
+    const note = el('p', {
+      className: 'semester-note',
+      text: `第 ${report.year} 学年结束，先做一次学年小评。继续后会进入第 ${report.year + 1} 学年；第 6 学年结束时进行六年毕业大评。`,
+    });
+
+    this.semesterPanelEl.replaceChildren(
+      head,
+      scoreRow,
+      el('div', { className: 'semester-section-title', text: `第 ${report.year} 学年的故事` }),
+      el('p', { className: 'semester-comment', text: report.teacherComment }),
+      el('div', { className: 'semester-section-title', text: '六项学年表现' }),
+      dimsWrap,
+      evidence,
+      actions,
+      note,
+    );
+  }
+
   private renderFinalReport(report: FinalReport): void {
     const closeBtn = button('×', {
       className: 'close-btn semester-close',
@@ -1581,9 +1673,9 @@ export class App {
 
     const head = el('div', { className: 'semester-head' }, [
       el('div', {}, [
-        el('p', { className: 'semester-kicker', text: '一学年结束 · 结局' }),
+        el('p', { className: 'semester-kicker', text: '六年毕业 · 总评' }),
         el('h2', { className: 'semester-title', text: report.endingTitle }),
-        el('p', { className: 'semester-range', text: `第 1–${report.totalDays} 校日 · ${report.semesters.length} 个学期` }),
+        el('p', { className: 'semester-range', text: `第 1–${report.totalDays} 校日 · ${report.years.length} 个学年 · ${report.semesters.length} 个学期` }),
       ]),
       closeBtn,
     ]);
@@ -1591,7 +1683,7 @@ export class App {
     const verdict = el('div', { className: 'semester-verdict' }, [
       el('span', { className: `semester-grade grade-${report.overallGrade.toLowerCase()}`, text: report.overallGrade }),
       el('div', { className: 'semester-verdict-copy' }, [
-        el('p', { className: 'semester-verdict-label', text: `学年总评 ${report.overallGrade} · ${report.overallScore} 分` }),
+        el('p', { className: 'semester-verdict-label', text: `毕业总评 ${report.overallGrade} · ${report.overallScore} 分` }),
         el('h3', { className: 'semester-main-title', text: report.overallTitle }),
         el('p', { className: 'semester-extra-titles', text: report.endingSubtitle }),
       ]),
@@ -1646,17 +1738,17 @@ export class App {
     const actions = el('div', { className: 'semester-actions' }, [restartBtn]);
     const note = el('p', {
       className: 'semester-note',
-      text: '一学年的两个学期已经结束，这个存档不能再继续下一学期。可以重新开始，体验另一条结局；也可以关闭后随时回来查看总评。',
+      text: '小学六年（12 个学期）已经结束，这个存档不能再继续下一学期。可以重新开始，体验另一条结局；也可以关闭后随时回来查看毕业总评。',
     });
 
     this.semesterPanelEl.replaceChildren(
       head,
       scoreRow,
-      el('div', { className: 'semester-section-title', text: '一学年的故事' }),
+      el('div', { className: 'semester-section-title', text: '六年的故事' }),
       copies,
-      el('div', { className: 'semester-section-title', text: '班主任总评' }),
+      el('div', { className: 'semester-section-title', text: '班主任毕业总评' }),
       el('p', { className: 'semester-comment', text: report.teacherComment }),
-      el('div', { className: 'semester-section-title', text: '六项学年表现' }),
+      el('div', { className: 'semester-section-title', text: '六项毕业总评' }),
       dimsWrap,
       evidence,
       actions,
@@ -1951,9 +2043,10 @@ export class App {
       this.nextBtn.hidden = false;
       if (completed) {
         const final = buildFinalReport(this.state);
-        this.nextBtn.textContent = final === null ? '查看学期总结' : '查看学年结局与总评';
+        const year = buildYearReport(this.state);
+        this.nextBtn.textContent = final !== null ? '查看毕业总评' : year !== null ? '查看学年小评' : '查看学期总结';
         this.nextBtn.disabled = this.busy;
-        this.nextBtn.title = final === null ? `查看第 ${this.state.semester.index} 学期总结` : '查看一学年的结局与总评';
+        this.nextBtn.title = final !== null ? '查看六年毕业结局与总评' : year !== null ? `查看第 ${year.year} 学年小评` : `查看第 ${this.state.semester.index} 学期总结`;
         return;
       }
       this.nextBtn.textContent = '下一时段 ▸';
@@ -1963,11 +2056,12 @@ export class App {
     }
     if (completed) {
       const final = buildFinalReport(this.state);
+      const year = buildYearReport(this.state);
       this.sleepBtn.hidden = true;
       this.nextBtn.hidden = false;
-      this.nextBtn.textContent = final === null ? '查看学期总结' : '查看学年结局与总评';
+      this.nextBtn.textContent = final !== null ? '查看毕业总评' : year !== null ? '查看学年小评' : '查看学期总结';
       this.nextBtn.disabled = this.busy;
-      this.nextBtn.title = final === null ? `查看第 ${this.state.semester.index} 学期总结` : '查看一学年的结局与总评';
+      this.nextBtn.title = final !== null ? '查看六年毕业结局与总评' : year !== null ? `查看第 ${year.year} 学年小评` : `查看第 ${this.state.semester.index} 学期总结`;
       return;
     }
     this.nextBtn.hidden = true;

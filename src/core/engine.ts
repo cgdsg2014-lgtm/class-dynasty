@@ -420,7 +420,7 @@ export function continueSemester(state: GameState, content: GameContent): RuleRe
     return fail(state, '当前没有已结束的学期');
   }
   if (state.semester.index >= FINAL_SEMESTER_INDEX) {
-    return fail(state, '一学年的两个学期已经结束，请查看学年结局与总评');
+    return fail(state, '小学六年（12 个学期）已经毕业，请查看毕业结局与总评');
   }
   const nextDay = state.semester.endDay + 1;
   const preservedFlags: Record<string, FlagValue> = {};
