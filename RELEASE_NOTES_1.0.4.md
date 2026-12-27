@@ -22,6 +22,13 @@
 - 全量：27 测试文件、**215 项**通过（如后续验证有差异，以最终 verify 输出为准）。
 - 旧 1.0.3 的每年小评/六年毕业、时间、床边睡觉逻辑不变。
 
+## 线上与产物
+
+- GitHub Actions run `52118120926` 部署成功；线上 HTML 已验证含「版本 1.0.4」（HTTP 200）。
+- `ClassDynasty-Setup-1.0.4.exe`：123,995,291 B；SHA-256 `14FBA0A66431F66D0163CD3FF798BE107B645207C5E1126CA8E1CE491A91797E`
+- `ClassDynasty-Portable-1.0.4.exe`：113,009,705 B；SHA-256 `E08AB416E0694D50F5FFD795CE5657E6958A3379F383B568CA36BB438253AD52`
+- `ClassDynasty-Android-debug-1.0.4.apk` / `班级王朝-v1.0.4-安卓横屏版.apk`：7,603,409 B；SHA-256 `BE8A89F654F3E5044E63170FD986C180DBC8F7E6028CCEC46CDC46F3A83D52E5`
+
 ## 仍未做
 
 - 行动/对话按固定分钟扣除（P1）。
