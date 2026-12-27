@@ -38,8 +38,8 @@ export const TUTORIAL_STEP_DEFS: readonly TutorialStepDef[] = [
   },
   {
     id: 'first_advance',
-    title: '推进时段',
-    detail: '准备好后点「下一时段」。校园时间会向前走，重要进度会自动保存。',
+    title: '让时间流逝',
+    detail: '时间会自动向前走，不用再点「下一时段」。打开面板、对话或重要事件时会暂停；18:00 后可主动睡觉，22:00 自动进入下一天。',
   },
 ];
 

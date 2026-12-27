@@ -12,7 +12,7 @@ try{
  const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(ROOT+`\\.tmp\\landscape-shots\\${name}.png`,Buffer.from(r.data,'base64')); console.log('shot',name);};
  const panel=()=>ev(`(()=>{const secs=[...document.querySelectorAll('.class-section')];const s=secs.find(x=>x.innerText.includes('竞选 / 谋略'));return {section:s?s.innerText.replace(/\\s+/g,' '):null,ap:document.getElementById('ap')?.textContent,forecastA:document.querySelector('.forecast-card[data-voter-id="npc-a"] .forecast-reason')?.textContent};})()`);
  await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
  await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
  await ev(`document.querySelector('.hud-btn[data-drawer-tab="class"]')?.click()`); await delay(350);
  console.log('before declare:', JSON.stringify(await panel()));

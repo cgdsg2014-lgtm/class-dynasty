@@ -480,7 +480,7 @@ export function renderClassView(
   const dynamics = el('ol', { className: 'chronicle-list' });
   const entries = state.social.chronicle.slice(-8).reverse();
   if (entries.length === 0) {
-    dynamics.append(el('li', { className: 'muted', text: '暂时还没有班级动态。推进时段或和同学互动后，这里会记录发生的事。' }));
+    dynamics.append(el('li', { className: 'muted', text: '暂时还没有班级动态。时间推进或和同学互动后，这里会记录发生的事。' }));
   } else {
     for (const entry of entries) {
       dynamics.append(

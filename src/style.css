@@ -3180,3 +3180,13 @@ details.class-fold > summary.fold-summary:focus-visible {
 @media (orientation: portrait) and (pointer: coarse) {
   .rotate-hint { display: flex; }
 }
+
+
+/* Stage 1.0.x：连续游戏时钟 */
+.hud-clock {
+  color: #f4d78a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+.next-btn[hidden] { display: none !important; }
+.sleep-btn { background: linear-gradient(#e9b75f, #d79a3d); color: #2e2418; }

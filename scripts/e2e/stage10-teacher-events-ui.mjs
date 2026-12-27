@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'; import { setTimeout as delay } from 'node:timers/promises'; import fs from 'node:fs';
-const ROOT='E:\\班级王朝'; const CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe', PORT=9522, PROFILE=ROOT+'\\.tmp\\profile-teacher-events-ui-1';
+const ROOT='E:\\班级王朝'; const EVENT_SAVE=ROOT+'\\scripts\\e2e\\fixtures\\teacher-event-clock-save.json'; const CHROME='C:/Program Files/Google/Chrome/Application/chrome.exe', PORT=9522, PROFILE=ROOT+'\\.tmp\\profile-teacher-events-ui-1';
 const c=spawn(CHROME,['--headless=new','--disable-gpu','--no-first-run',`--remote-debugging-port=${PORT}`,`--user-data-dir=${PROFILE}`,'about:blank'],{stdio:'ignore'});
 let done=false; const fin=x=>{if(done)return;done=true;try{c.kill()}catch{}process.exit(x)};
 try{
@@ -10,14 +10,15 @@ try{
  const ev=async expr=>{const r=await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true}); if(r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description??r.exceptionDetails.text); return r.result.value;};
  const wait=async(expr,label,t=20000)=>{const st=Date.now(); while(Date.now()-st<t){try{if(await ev(expr))return;}catch{} await delay(150);} throw new Error('timeout '+label);};
  const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(ROOT+`\\.tmp\\landscape-shots\\${name}.png`,Buffer.from(r.data,'base64')); console.log('shot',name);};
- await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
+ await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'); await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
  await send('Page.navigate',{url:'http://127.0.0.1:4173/'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
  await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
- const expected=[['1','下午'],['1','放学后'],['2','上午'],['2','下午'],['2','放学后'],['3','上午']];
- for (const [day,period] of expected) {
-   await ev("document.getElementById('btn-next').click()"); await delay(650);
-   await wait(`document.querySelector('#day')?.textContent.includes('第 ${day} 天') && document.getElementById('period')?.textContent === '${period}'`, `day ${day} ${period}`, 10000);
- }
+ // 自动时钟：导入第二周周一 13:29 的存档，1 秒后 13:30 自动进入下午并触发数学课小帮手。
+ await ev(`document.querySelector('.hud-btn[data-drawer-tab="menu"]')?.click()`); await delay(200);
+ const doc=await send('DOM.getDocument'); const q=await send('DOM.querySelector',{nodeId:doc.root.nodeId,selector:'#import-file'}); await send('DOM.setFileInputFiles',{nodeId:q.nodeId,files:[EVENT_SAVE]}); await delay(700);
+ await ev("document.getElementById('btn-confirm-yes')?.click()"); await delay(900);
+ await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
+ await wait("document.getElementById('event-box')?.classList.contains('is-open')",'teacher event',12000);
  console.log('event:', JSON.stringify(await ev(`(()=>{const box=document.getElementById('event-box');return {open:box?.classList.contains('is-open'),title:document.getElementById('event-panel')?.querySelector('.event-title')?.textContent,buttons:[...document.querySelectorAll('.event-choice')].map(b=>({id:b.dataset.choiceId,label:b.textContent,disabled:b.disabled}))};})()`)));
  await shot('T1-teacher-event');
  await ev(`document.querySelector('.event-choice[data-choice-id="math-help"]')?.click()`); await delay(600);

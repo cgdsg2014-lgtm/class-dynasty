@@ -37,6 +37,8 @@
                 <span id="weekday">周一</span>
                 <span class="chip-sep">·</span>
                 <span id="period">上午</span>
+                <span class="chip-sep">·</span>
+                <span id="clock-time" class="hud-clock">07:30</span>
               </span>
               <span class="hud-chip">
                 <span class="chip-label">地点</span>
@@ -213,7 +215,7 @@
 </div>
                   <p class="hint-line" id="pwa-status">离线缓存状态：检测中…</p>
                   <p class="meta-line">
-                    <span id="week">第 1 周</span><span class="sep">·</span><span id="version">版本 1.0.0</span>
+                    <span id="week">第 1 周</span><span class="sep">·</span><span id="version">版本 1.0.1</span>
                   </p>
                   <p class="hint-line" id="save-status" role="status" aria-live="polite">存档状态：启动中…</p>
                   <div id="confirm-bar" class="confirm-bar" role="alertdialog" aria-modal="false" aria-live="assertive" hidden>
@@ -234,6 +236,7 @@
 
           <footer class="hud hud-bottom">
             <span class="hud-hint">WASD / 方向键移动 · 点击同学 / 场景物件 / 门互动 · 「班级」面板可参选、演讲、查看民调 · 「任务」查看委托</span>
+            <button id="btn-sleep" class="next-btn sleep-btn" type="button" hidden>睡觉</button>
             <button id="btn-next" class="next-btn" type="button">下一时段 ▸</button>
           </footer>
         </div>

@@ -7,71 +7,71 @@ import {
   resolveEventChoice,
 } from '../src/core/engine';
 import { classSessionFor } from '../src/content/classLife';
-import type { GameState, Period } from '../src/core/types';
+import type { GameState } from '../src/core/types';
 
 const S = GAME_CONTENT;
 
-/** 构造“某天早晨到来前”的状态：从上一日放学后推进到目标日早晨。 */
-function nightBefore(day: number, locationId = 'classroom'): GameState {
+/** 构造某天上午（07:30）的教室或指定地点状态；推进一次进入下午（13:30，第 4 节课）。 */
+function morningOf(day: number, locationId = 'classroom', knowledge?: number): GameState {
   const base = createInitialState(S);
   return {
     ...base,
-    day: day - 1,
-    period: 'afterSchool' as Period,
+    day,
+    period: 'morning',
+    clockMinutes: 450,
     locationId,
-    actionPoints: S.config.actionPoints.afterSchool,
+    actionPoints: S.config.actionPoints.morning,
     currentEventId: null,
     actedThisPeriod: [],
     eventsSeen: [],
+    player: knowledge === undefined ? base.player : { ...base.player, knowledge },
   };
 }
 
-describe('Stage 10 教师事件（3 项，可选参与，不参与不惩罚）', () => {
-  it('数学课小帮手：周三上午、玩家在教室才触发；帮助 +2 学业并记录学习证据/教师反馈；不帮忙不扣分', () => {
-    const mathMorning = advancePeriod(nightBefore(3, 'classroom'), S, { playerSeated: false });
-    expect(mathMorning.error).toBeNull();
-    expect(mathMorning.state.currentEventId).toBe('math-class-helper');
-    expect(getPendingEvent(mathMorning.state, S)?.teacherEvent).toBe(true);
+function toAfternoon(state: GameState): GameState {
+  const result = advancePeriod(state, S, { playerSeated: true });
+  if (result.error !== null) throw new Error(result.error);
+  return result.state;
+}
 
-    const beforeKnowledge = mathMorning.state.player.knowledge;
-    const beforeEvidence = mathMorning.state.semester.counts.learningActivities;
-    const helped = resolveEventChoice(mathMorning.state, S, 'math-help');
+describe('Stage 10 教师事件（3 项，可选参与，不参与不惩罚）', () => {
+  it('数学课小帮手：第二周周一下午第一节（13:30）、玩家在教室才触发；帮助 +2 学业并记录学习证据/教师反馈；不帮忙不扣分', () => {
+    const mathAfternoon = toAfternoon(morningOf(6, 'classroom'));
+    expect(mathAfternoon.currentEventId).toBe('math-class-helper');
+    expect(getPendingEvent(mathAfternoon, S)?.teacherEvent).toBe(true);
+
+    const beforeKnowledge = mathAfternoon.player.knowledge;
+    const beforeEvidence = mathAfternoon.semester.counts.learningActivities;
+    const helped = resolveEventChoice(mathAfternoon, S, 'math-help');
     expect(helped.error).toBeNull();
     expect(helped.state.player.knowledge).toBe(beforeKnowledge + 2);
     expect(helped.state.semester.counts.learningActivities).toBe(beforeEvidence + 1);
     expect(helped.state.school.teacherNotes.some((note) => note.includes('陈老师'))).toBe(true);
-    expect(helped.state.flags['teacher-events:week1']).toBe(1);
+    expect(helped.state.flags['teacher-events:week2']).toBe(1);
     expect(helped.state.eventsSeen).toContain('math-class-helper@once');
 
     // 不参与：事件仍结算为已见，但不给证据、不扣学业
-    const declined = resolveEventChoice(mathMorning.state, S, 'math-listen');
+    const declined = resolveEventChoice(mathAfternoon, S, 'math-listen');
     expect(declined.error).toBeNull();
     expect(declined.state.player.knowledge).toBe(beforeKnowledge);
     expect(declined.state.semester.counts.learningActivities).toBe(beforeEvidence);
     expect(declined.state.eventsSeen).toContain('math-class-helper@once');
-    expect(declined.state.flags['teacher-events:week1']).toBe(1);
+    expect(declined.state.flags['teacher-events:week2']).toBe(1);
   });
 
   it('玩家不在教室时不触发教师事件；每周教师事件计数达到 2 后本周不再触发', () => {
-    const corridor = advancePeriod(nightBefore(3, 'corridor'), S, { playerSeated: false });
-    expect(corridor.state.currentEventId).not.toBe('math-class-helper');
+    const corridor = toAfternoon(morningOf(6, 'corridor'));
+    expect(corridor.currentEventId).not.toBe('math-class-helper');
 
-    const capped = nightBefore(3, 'classroom');
-    const limited = advancePeriod(
-      { ...capped, flags: { ...capped.flags, 'teacher-events:week1': 2 } },
-      S,
-      { playerSeated: false },
-    );
-    expect(limited.state.currentEventId).not.toBe('math-class-helper');
+    const capped = morningOf(6, 'classroom');
+    const limited = toAfternoon({ ...capped, flags: { ...capped.flags, 'teacher-events:week2': 2 } });
+    expect(limited.currentEventId).not.toBe('math-class-helper');
   });
 
-  it('语文表达练习：第二周周一、学业≥15 且玩家在教室触发；表达会增加体谅/学业并写教师反馈', () => {
-    const base = nightBefore(6, 'classroom');
-    // 目标日 = 第 6 天周一；前一晚为第 5 天（周五）放学后
-    const withKnowledge = { ...base, player: { ...base.player, knowledge: 20 } };
-    const monday = advancePeriod(withKnowledge, S, { playerSeated: false });
-    expect(monday.state.currentEventId).toBe('chinese-expression');
-    const before = monday.state;
+  it('语文表达练习：第二周周三下午第一节、学业≥15 且玩家在教室触发；表达会增加体谅/学业并写教师反馈', () => {
+    const monday = toAfternoon(morningOf(8, 'classroom', 20));
+    expect(monday.currentEventId).toBe('chinese-expression');
+    const before = monday;
     const shared = resolveEventChoice(before, S, 'chinese-share');
     expect(shared.error).toBeNull();
     expect(shared.state.reputation.empathy).toBe(Math.min(100, before.reputation.empathy + 1));
@@ -80,15 +80,14 @@ describe('Stage 10 教师事件（3 项，可选参与，不参与不惩罚）',
     expect(shared.state.semester.counts.learningActivities).toBe(before.semester.counts.learningActivities + 1);
 
     // 学业不足 15：不触发（也不扣分）
-    const low = { ...base, player: { ...base.player, knowledge: 10 } };
-    const notReady = advancePeriod(low, S, { playerSeated: false });
-    expect(notReady.state.currentEventId).not.toBe('chinese-expression');
+    const notReady = toAfternoon(morningOf(8, 'classroom', 10));
+    expect(notReady.currentEventId).not.toBe('chinese-expression');
   });
 
-  it('英语单词挑战：第二周周二、教室触发；接受挑战计入 learningActivities，围观零惩罚', () => {
-    const tuesday = advancePeriod(nightBefore(7, 'classroom'), S, { playerSeated: false });
-    expect(tuesday.state.currentEventId).toBe('english-word-challenge');
-    const before = tuesday.state;
+  it('英语单词挑战：第二周周二下午第一节、教室触发；接受挑战计入 learningActivities，围观零惩罚', () => {
+    const tuesday = toAfternoon(morningOf(7, 'classroom'));
+    expect(tuesday.currentEventId).toBe('english-word-challenge');
+    const before = tuesday;
     const tried = resolveEventChoice(before, S, 'english-try');
     expect(tried.error).toBeNull();
     expect(tried.state.player.knowledge).toBe(before.player.knowledge + 2);

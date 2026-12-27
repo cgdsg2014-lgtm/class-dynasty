@@ -7,6 +7,7 @@
  */
 
 import {
+  advanceClockMinutes,
   advancePeriod,
   createInitialState,
   evaluateCondition,
@@ -22,13 +23,15 @@ import {
   resolveDialogueChoice,
   resolveEventChoice,
   continueSemester,
+  sleepToNextDay,
 } from '../core/engine';
 import { getPowerSummary } from '../core/power';
 import { finishDebate, startDebate } from '../core/debate';
 import { applyForCommittee, performCommitteeDuty, proposePolicy, proposeRecall } from '../core/council';
 import { consultTeacher } from '../core/school';
 import { classPhaseLabel, getClassBell, teacherAtPodium } from '../core/classLife';
-import { classSessionFor } from '../content/classLife';
+import { canChooseSleep, clockLabel, crossedScheduleCheckpoint, getClockMinutes, scheduleLabelAt } from '../core/clock';
+import { classSessionAt, classSessionFor } from '../content/classLife';
 import type { ClassSession } from '../content/classLife';
 import { getTeacher } from '../content/teachers';
 import { semesterComment } from '../core/semester';
@@ -48,7 +51,7 @@ import {
 import { activityLabel, describeMood, getMemoriesFor, getMood, newChronicleEntries, planForNpc } from '../core/social';
 import { AUTO_SLOT, MANUAL_SLOT_1, type SaveRepository } from '../core/save/repository';
 import { reconcileState } from '../core/state';
-import { PERIOD_LABELS, type CommitteeRole, type GameContent, type GameState, type PlatformId, type ProposalId } from '../core/types';
+import { PERIOD_LABELS, type CommitteeRole, type GameContent, type GameState, type PlatformId, type ProposalId, type RuleEvent } from '../core/types';
 import { AudioManager } from '../platform/audio/audio-manager';
 import { CAMPUS_EVENTS, type CampusView } from '../game/view-types';
 import { renderClassView } from './class-view';
@@ -178,6 +181,11 @@ export class App {
   private readonly confirmNoBtn = mustGet<HTMLButtonElement>('btn-confirm-no');
   private readonly fileInput = mustGet<HTMLInputElement>('import-file');
   private readonly nextBtn = mustGet<HTMLButtonElement>('btn-next');
+  private readonly sleepBtn = mustGet<HTMLButtonElement>('btn-sleep');
+  private readonly clockEl = mustGet<HTMLElement>('clock-time');
+  private readonly manualMode = new URLSearchParams(window.location.search).has('manual');
+  private clockTimer: number | undefined;
+  private clockTickRunning = false;
   private readonly artBadgeEl = mustGet<HTMLElement>('art-badge');
   private readonly drawerEl = mustGet<HTMLElement>('drawer');
   private readonly eventBoxEl = mustGet<HTMLElement>('event-box');
@@ -241,8 +249,9 @@ export class App {
     const objectId = readStringDetail(event, 'objectId');
     if (objectId === null) return;
     let text = OBJECT_FLAVOR[objectId] ?? '这里看起来有些特别。';
-    if (objectId === 'podium' && teacherAtPodium(this.state)) {
-      const session = classSessionFor(getWeekdayIndex(this.state, this.content), this.state.period);
+    const currentLesson = this.currentClassSession();
+    if (objectId === 'podium' && teacherAtPodium(this.state) && currentLesson !== null) {
+      const session = currentLesson;
       const teacher = session === null ? null : getTeacher(session.teacherId);
       const action = session === null
         ? '站在讲台前'
@@ -272,6 +281,7 @@ export class App {
   start(): void {
     this.audio.init();
     this.nextBtn.addEventListener('click', () => this.onAdvance());
+    this.sleepBtn.addEventListener('click', () => this.onSleep());
     mustGet<HTMLButtonElement>('btn-new').addEventListener('click', () => this.onNewGame());
     mustGet<HTMLButtonElement>('btn-tutorial-review').addEventListener('click', () => this.onTutorialReview());
     this.teacherMarkerEl.addEventListener('click', () => this.openTeacherCard());
@@ -369,6 +379,7 @@ export class App {
 
     this.render();
     void this.withBusy(() => this.bootstrap());
+    this.startClockTicker();
   }
 
   // -------------------------------------------------------------------------
@@ -492,7 +503,7 @@ export class App {
       this.setSaveStatus(`⚠ 自动档读取失败：${loaded.error}`);
     } else {
       this.lastSavedSnapshot = JSON.stringify(this.state);
-      this.setSaveStatus('尚无自动档；推进时段后会自动保存');
+      this.setSaveStatus('尚无自动档；跨过下一个时间检查点后会自动保存');
     }
     this.render();
     if (!loaded.ok && loaded.error === '该槽位没有存档') {
@@ -839,7 +850,7 @@ export class App {
     this.playerSeatId = null;
     this.lastSavedSnapshot = JSON.stringify(this.state);
     this.pushLog('已开始新游戏（不会删除已有存档）');
-    this.setSaveStatus('当前进度尚未存档；推进时段后会自动保存');
+    this.setSaveStatus('当前进度尚未存档；跨过下一个时间检查点后会自动保存');
     const openingSession = classSessionFor(getWeekdayIndex(this.state, this.content), this.state.period);
     const openingTeacher = openingSession === null ? null : getTeacher(openingSession.teacherId);
     this.showClassBanner('上课中', `${openingTeacher?.name ?? '老师'}已经走进教室，站到讲台前。先找一把空椅子坐好——下课时仍未就座会记课堂纪律提醒（纪律 -1、担当 -1）。`);
@@ -1084,7 +1095,8 @@ export class App {
     this.knowledgeEl.textContent = String(state.player.knowledge);
     this.influenceEl.textContent = String(state.player.influence);
     this.weekEl.textContent = `第 ${getWeekNumber(state, this.content)} 周`;
-    this.classStateEl.textContent = classPhaseLabel(state.period);
+    this.classStateEl.textContent = this.manualMode ? classPhaseLabel(state.period) : scheduleLabelAt(getClockMinutes(state));
+    this.clockEl.textContent = clockLabel(getClockMinutes(state));
     this.renderTeacherMarker();
     this.versionEl.textContent = `版本 ${this.content.config.version}`;
     const theme = this.content.locations[state.locationId]?.theme ?? '';
@@ -1158,9 +1170,7 @@ export class App {
   private renderLocation(): void {
     const state = this.state;
     const location = this.content.locations[state.locationId];
-    const lesson = state.locationId === 'classroom' && state.period !== 'afterSchool'
-      ? classSessionFor(getWeekdayIndex(state, this.content), state.period)
-      : null;
+    const lesson = state.locationId === 'classroom' ? this.currentClassSession(state) : null;
     const seatHint =
       lesson !== null && lesson !== undefined && this.playerSeatId === null
         ? '【课堂】你还没有坐下：点击空椅子（或靠近按 E）坐下；下课仍未就座会记一次课堂纪律提醒。'
@@ -1300,7 +1310,7 @@ export class App {
 
   private renderDialogue(): void {
     const npcId = this.dialogueNpcId;
-    const teacherOpen = this.teacherDialogueOpen && teacherAtPodium(this.state);
+    const teacherOpen = this.teacherDialogueOpen && teacherAtPodium(this.state) && this.currentClassSession() !== null;
     if (!teacherOpen) this.teacherDialogueOpen = false;
     this.dialogueBoxEl.classList.toggle('is-open', npcId !== null || teacherOpen);
     if (teacherOpen && npcId === null) {
@@ -1553,13 +1563,13 @@ export class App {
   }
 
   private renderTeacherMarker(): void {
-    const visible = teacherAtPodium(this.state);
+    const session = this.currentClassSession();
+    const visible = teacherAtPodium(this.state) && session !== null;
     this.teacherMarkerEl.hidden = !visible;
     if (!visible) {
       this.teacherDialogueOpen = false;
       return;
     }
-    const session = classSessionFor(getWeekdayIndex(this.state, this.content), this.state.period);
     const teacher = session === null ? getTeacher('teacher_math') : getTeacher(session.teacherId);
     const seated = this.playerSeatId !== null;
     this.teacherMarkerNameEl.textContent = teacher.name;
@@ -1570,7 +1580,7 @@ export class App {
 
   /** 点击/键盘激活讲台状态牌：复用 dialogue-box 显示任课老师与课堂台词。 */
   private openTeacherCard(): void {
-    if (!teacherAtPodium(this.state)) return;
+    if (!teacherAtPodium(this.state) || this.currentClassSession() === null) return;
     this.dialogueNpcId = null;
     this.teacherDialogueOpen = true;
     this.closeDrawer();
@@ -1579,7 +1589,7 @@ export class App {
   }
 
   private renderTeacherCard(): void {
-    const session = classSessionFor(getWeekdayIndex(this.state, this.content), this.state.period);
+    const session = this.currentClassSession();
     const teacher = session === null ? getTeacher('teacher_math') : getTeacher(session.teacherId);
     const closeBtn = button('×', {
       className: 'close-btn',
@@ -1796,15 +1806,129 @@ export class App {
 
   private updateNextButton(): void {
     const completed = this.state.finished && this.state.semester.status === 'completed' && this.state.semester.evaluation !== null;
+    if (this.manualMode) {
+      this.sleepBtn.hidden = true;
+      this.nextBtn.hidden = false;
+      if (completed) {
+        this.nextBtn.textContent = '查看学期总结';
+        this.nextBtn.disabled = this.busy;
+        this.nextBtn.title = `查看第 ${this.state.semester.index} 学期总结`;
+        return;
+      }
+      this.nextBtn.textContent = '下一时段 ▸';
+      this.nextBtn.removeAttribute('title');
+      this.nextBtn.disabled = this.busy || this.state.currentEventId !== null || this.state.finished;
+      return;
+    }
     if (completed) {
+      this.sleepBtn.hidden = true;
+      this.nextBtn.hidden = false;
       this.nextBtn.textContent = '查看学期总结';
       this.nextBtn.disabled = this.busy;
       this.nextBtn.title = `查看第 ${this.state.semester.index} 学期总结`;
       return;
     }
-    this.nextBtn.textContent = '下一时段 ▸';
-    this.nextBtn.removeAttribute('title');
-    this.nextBtn.disabled = this.busy || this.state.currentEventId !== null || this.state.finished;
+    this.nextBtn.hidden = true;
+    const clock = getClockMinutes(this.state);
+    const atAfterSchool = this.state.period === 'afterSchool';
+    this.sleepBtn.hidden = !atAfterSchool;
+    this.sleepBtn.disabled = this.busy || this.state.currentEventId !== null || this.state.finished || !canChooseSleep(clock);
+    this.sleepBtn.textContent = this.sleepBtn.disabled && atAfterSchool && clock < 18 * 60 ? '18:00 后可睡觉' : '睡觉，进入下一天 ▸';
+    this.sleepBtn.title = this.sleepBtn.disabled ? '18:00 后可以主动睡觉；22:00 会自动睡觉' : '提前结束今天，进入下一天';
+  }
+
+  // -------------------------------------------------------------------------
+  // Stage 1.0.x：连续游戏时钟（默认自动；?manual=1 保留旧的手动推进供回归测试）
+  // -------------------------------------------------------------------------
+
+  private currentClassSession(state: GameState = this.state): ClassSession | null {
+    if (this.manualMode) {
+      return classSessionFor(getWeekdayIndex(state, this.content), state.period);
+    }
+    return classSessionAt(getWeekdayIndex(state, this.content), getClockMinutes(state));
+  }
+
+  private startClockTicker(): void {
+    if (this.manualMode || this.clockTimer !== undefined) return;
+    this.clockTimer = window.setInterval(() => this.tickClock(), 1000);
+  }
+
+  private clockPaused(): boolean {
+    if (document.hidden || this.busy || this.clockTickRunning) return true;
+    if (this.state.finished || this.state.currentEventId !== null) return true;
+    if (this.dialogueNpcId !== null || this.teacherDialogueOpen) return true;
+    if (this.debateOverlay.isOpen || this.shootOverlay.isOpen) return true;
+    if (!this.semesterBoxEl.hidden || !this.saveLockOverlayEl.hidden) return true;
+    if (this.drawerEl.classList.contains('is-open')) return true;
+    if (!this.tutorialTipEl.hidden) return true;
+    const confirm = document.getElementById('confirm-bar');
+    if (confirm !== null && confirm.hidden === false) return true;
+    return false;
+  }
+
+  private tickClock(): void {
+    if (this.manualMode || this.clockTickRunning || this.clockPaused()) return;
+    const before = this.state;
+    const beforeClock = getClockMinutes(before);
+    this.clockTickRunning = true;
+    try {
+      const result = advanceClockMinutes(before, this.content, 1);
+      if (result.error !== null || result.state === before) return;
+      this.state = result.state;
+      this.dialogueNpcId = null;
+      this.handleClockTransition(before, result.events);
+      this.render();
+      if (result.events.length > 0 || crossedScheduleCheckpoint(beforeClock, getClockMinutes(this.state))) {
+        void this.persistAuto(false);
+      }
+      if (this.state.finished && this.state.semester.status === 'completed') this.openSemesterSummary();
+    } finally {
+      this.clockTickRunning = false;
+    }
+  }
+
+  private handleClockTransition(before: GameState, events: ReadonlyArray<RuleEvent>): void {
+    const bell = getClassBell(before, this.state);
+    if (bell !== null) {
+      this.pushLog(bell.text);
+      this.showClassBanner(bell.title, bell.text);
+      this.audio.play('event');
+    }
+    for (const event of events) {
+      if (event.type === 'day-ended') {
+        this.pushLog(`第 ${event.day} 天结束。`);
+      } else if (event.type === 'event-available') {
+        const title = this.content.events.find((item) => item.id === event.eventId)?.title ?? event.eventId;
+        this.pushLog(`出现事件：${title}`);
+        this.toast(`出现事件：${title}`);
+        this.audio.play('event');
+        this.closeDrawer();
+      } else if (event.type === 'period-advanced') {
+        const weekday = getWeekdayLabel(getWeekdayIndex(this.state, this.content));
+        this.pushLog(`时间来到第 ${event.day} 天 · ${weekday} · ${PERIOD_LABELS[event.period]}`);
+      } else if (event.type === 'semester-completed') {
+        this.pushLog(`第 ${event.index} 学期结束，学期评价已生成。`);
+      }
+    }
+    if (this.state.social.invitations.some((invitation) => invitation.createdDay === this.state.day && (invitation.status === 'pending' || invitation.status === 'accepted'))) this.queueTutorialTopic('invitation');
+    if (this.state.quests.some((quest) => quest.status === 'active')) this.queueTutorialTopic('quest');
+    this.announceChanges(before, this.state);
+  }
+
+  private onSleep(): void {
+    if (this.manualMode) return;
+    const before = this.state;
+    const result = sleepToNextDay(this.state, this.content);
+    if (result.error !== null) {
+      this.showError(result.error);
+      return;
+    }
+    this.state = result.state;
+    this.dialogueNpcId = null;
+    this.handleClockTransition(before, result.events);
+    this.render();
+    void this.persistAuto(true);
+    if (this.state.finished && this.state.semester.status === 'completed') this.openSemesterSummary();
   }
 
   private renderLog(): void {

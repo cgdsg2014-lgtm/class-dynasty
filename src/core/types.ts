@@ -401,6 +401,8 @@ export interface GameState {
   /** 从 1 开始 */
   day: number;
   period: Period;
+  /** Stage 1.0.x：游戏内时钟（分钟，07:30=450、22:00=1320）；旧档缺失时按 period 补齐。 */
+  clockMinutes?: number;
   locationId: string;
   actionPoints: number;
   player: PlayerState;

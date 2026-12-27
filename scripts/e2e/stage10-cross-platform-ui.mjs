@@ -11,7 +11,7 @@ async function run(width,height,name,port,profile){
     const wait=async(expr,label,t=20000)=>{const st=Date.now(); while(Date.now()-st<t){try{if(await ev(expr))return;}catch{} await delay(150);} throw new Error('timeout '+label);};
     await send('Runtime.enable'); await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<1000,screenOrientation:{type:'landscapePrimary',angle:90}});
-    await send('Page.navigate',{url:'http://127.0.0.1:4173/'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(500);
+    await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(500);
     await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
     const base=await ev(`(()=>{const shell=document.querySelector('.game-shell')?.getBoundingClientRect();const canvas=document.querySelector('canvas')?.getBoundingClientRect();return {inner:[window.innerWidth,window.innerHeight],doc:[document.documentElement.scrollWidth,document.documentElement.scrollHeight],version:document.getElementById('version')?.textContent,shell:shell?{x:shell.x,y:shell.y,w:shell.width,h:shell.height}:null,canvas:canvas?{x:canvas.x,y:canvas.y,w:canvas.width,h:canvas.height}:null,ap:document.getElementById('ap')?.textContent,energy:document.getElementById('energy')?.textContent,hudVisible:[...document.querySelectorAll('.hud-btn')].every(b=>b.getBoundingClientRect().width>0&&b.getBoundingClientRect().height>0)}})()`);
     // 打开班级面板，验证可读且未溢出视口

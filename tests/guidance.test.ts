@@ -30,11 +30,12 @@ describe('今日指引', () => {
     expect(checkIn?.action).toEqual({ type: 'move', locationId: 'classroom' });
   });
 
-  it('AP 用完后提示进入下一时段，并可以执行 advance 动作', () => {
+  it('AP 用完后提示时间会自动推进，不再提供手动推进动作', () => {
     const state = { ...initial(), actionPoints: 0 };
     const guide = getDailyGuidance(state, GAME_CONTENT);
     const advance = guide.steps.find((step) => step.id === 'advance');
-    expect(advance?.action).toEqual({ type: 'advance' });
+    expect(advance?.action).toBeNull();
+    expect(advance?.detail).toContain('时间会自动流逝');
   });
 
   it('宣布参选后提示回教室演讲或争取支持；演讲后提示减弱', () => {

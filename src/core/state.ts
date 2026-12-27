@@ -334,6 +334,7 @@ export function isValidGameState(value: unknown): value is GameState {
   if (value.schemaVersion !== CURRENT_SCHEMA_VERSION) return false;
   if (!isFiniteNumber(value.day) || !Number.isInteger(value.day) || value.day < 1) return false;
   if (!isPeriodValue(value.period)) return false;
+  if (value.clockMinutes !== undefined && (!isFiniteNumber(value.clockMinutes) || !Number.isInteger(value.clockMinutes) || value.clockMinutes < 0 || value.clockMinutes > 1400)) return false;
   if (typeof value.locationId !== 'string' || value.locationId.length === 0) return false;
   if (!isFiniteNumber(value.actionPoints) || !Number.isInteger(value.actionPoints) || value.actionPoints < 0) {
     return false;
@@ -465,6 +466,13 @@ export function reconcileState(state: GameState, content: GameContent): GameStat
   const base: GameState = {
     ...state,
     schemaVersion: CURRENT_SCHEMA_VERSION,
+    clockMinutes: (() => {
+      const raw = (state as Partial<GameState>).clockMinutes;
+      if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0 && raw <= 1439) return Math.round(raw);
+      if (state.period === 'morning') return 450;
+      if (state.period === 'afternoon') return 810;
+      return 1080;
+    })(),
     locationId,
     actionPoints: Math.min(Math.max(0, state.actionPoints), maxActionPoints),
     npcs,

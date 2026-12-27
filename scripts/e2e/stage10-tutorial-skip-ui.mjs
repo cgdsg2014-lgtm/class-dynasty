@@ -11,7 +11,7 @@ try{
  const wait=async(expr,label,t=20000)=>{const st=Date.now(); while(Date.now()-st<t){try{if(await ev(expr))return;}catch{} await delay(150);} throw new Error('timeout '+label);};
  const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(ROOT+`\\.tmp\\landscape-shots\\${name}.png`,Buffer.from(r.data,'base64')); console.log('shot',name);};
  await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'); await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
  await wait("document.querySelector('.tutorial-card') !== null",'tutorial card');
  console.log('fresh:', JSON.stringify(await ev(`(()=>({drawerOpen:document.getElementById('drawer').classList.contains('is-open'),tab:document.querySelector('.drawer-tab.is-active')?.textContent,card:document.querySelector('.tutorial-card')?.innerText.replace(/\\s+/g,' '),steps:[...document.querySelectorAll('.tutorial-step')].map(s=>({id:s.dataset.tutorialStep,cls:s.className,text:s.innerText.replace(/\\s+/g,' ')}))}))()`)));
  await shot('T1-tutorial-new-game');

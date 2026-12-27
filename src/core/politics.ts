@@ -7,6 +7,7 @@ import {
   TERM_LENGTH_DAYS,
   defaultMoodForStyle,
 } from './defaults';
+import { getClockMinutes } from './clock';
 import {
   addChronicle,
   addMemories,
@@ -1227,7 +1228,8 @@ export function runPoliticsTick(state: GameState, content: GameContent): GameSta
   if (
     next.politics.phase === 'campaign' &&
     next.day === next.politics.electionDay &&
-    next.period === 'afterSchool'
+    next.period === 'afterSchool' &&
+    getClockMinutes(next) >= 18 * 60
   ) {
     const result = resolveElection(next, content);
     if (result.error === null) next = result.state;

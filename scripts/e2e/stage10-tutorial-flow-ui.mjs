@@ -12,7 +12,7 @@ try{
  const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(ROOT+`\\.tmp\\landscape-shots\\${name}.png`,Buffer.from(r.data,'base64')); console.log('shot',name);};
  const tutorial=async label=>console.log(label, JSON.stringify(await ev(`(()=>({card:!!document.querySelector('.tutorial-card'),text:document.querySelector('.tutorial-card')?.innerText.replace(/\\s+/g,' ').slice(0,220)||null,period:document.getElementById('period')?.textContent,day:document.getElementById('day')?.textContent,ap:document.getElementById('ap')?.textContent}))()`)));
  await send('Runtime.enable'); await send('Page.enable'); await send('DOM.enable'); await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
  await tutorial('start');
  await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
  // move to corridor via actions

@@ -16,7 +16,7 @@ async function connect(wsUrl){
 try{
   let pages=[]; for(let i=0;i<120;i++){try{const l=await list(); pages=l.filter(x=>x.type==='page'); if(pages.length>0)break;}catch{} await delay(200)}
   const a=await connect(pages[0].webSocketDebuggerUrl);
-  await a.send('Page.navigate',{url:'http://127.0.0.1:4173/'});
+  await a.send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'});
   await a.wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'page A boot');
   await delay(500);
   await a.ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
@@ -27,7 +27,7 @@ try{
   // 第二标签页，同 profile
   const np=await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`,{method:'PUT'})).json();
   const b=await connect(np.webSocketDebuggerUrl);
-  await b.send('Page.navigate',{url:'http://127.0.0.1:4173/'});
+  await b.send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'});
   await delay(1500);
   await b.wait("document.getElementById('save-lock-overlay') && document.getElementById('save-lock-overlay').hidden === false",'page B save lock overlay',15000);
   console.log('B overlay:', JSON.stringify(await b.ev("document.getElementById('save-lock-overlay').innerText")));

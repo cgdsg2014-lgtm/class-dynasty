@@ -18,7 +18,7 @@ try{
  const ui=()=>ev(`(()=>({vw:innerWidth,vh:innerHeight,period:document.getElementById('period').textContent,marker:document.getElementById('teacher-marker').hidden?'hidden':document.getElementById('teacher-marker').innerText.replace(/\\s+/g,' '),log:document.getElementById('log').innerText.split('\\n').filter(Boolean).slice(-4)}))()`);
  await send('Runtime.enable'); await send('Page.enable');
  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'});
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'});
  await waitFor("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(500);
  await ev(`document.querySelector('.drawer-tab[data-drawer-tab="menu"]')?.click()`); await delay(120); await ev(`document.getElementById('btn-new').click()`); await delay(120); await ev(`document.getElementById('btn-confirm-yes').click()`); await delay(450); await ev(`document.getElementById('btn-drawer-close')?.click()`); await delay(250);
  console.log('initial', JSON.stringify(await ui()));

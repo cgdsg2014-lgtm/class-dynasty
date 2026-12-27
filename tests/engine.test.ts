@@ -103,12 +103,16 @@ describe('时段推进', () => {
     const afternoon = advancePeriod(state, GAME_CONTENT);
     expect(afternoon.error).toBeNull();
     expect(afternoon.state.period).toBe('afternoon');
+    // 第 1 天周一下午会触发数学课小帮手教师事件；中性结算后再继续推进。
+    const afternoonReady = afternoon.state.currentEventId === 'math-class-helper'
+      ? resolveEventChoice(afternoon.state, GAME_CONTENT, 'math-listen').state
+      : afternoon.state;
     expect(afternoon.state.actionPoints).toBe(2);
     expect(afternoon.state.actedThisPeriod).toEqual([]);
     expect(afternoon.events).toContainEqual({ type: 'period-advanced', day: 1, period: 'afternoon' });
     expect(state.period).toBe('morning');
 
-    const afterSchool = advancePeriod(afternoon.state, GAME_CONTENT);
+    const afterSchool = advancePeriod(afternoonReady, GAME_CONTENT);
     expect(afterSchool.error).toBeNull();
     expect(afterSchool.state.period).toBe('afterSchool');
     expect(afterSchool.state.actionPoints).toBe(1);

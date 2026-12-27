@@ -254,8 +254,8 @@ export const EVENTS: EventDef[] = [
   {
     id: 'math-class-helper',
     title: '数学课的课堂小帮手',
-    text: '周三上午的数学课，陈老师抱着一摞刚批完的练习册走进教室：“哪位同学愿意帮我把练习册按小组发下去？发完再回到座位跟大家一起看第三题。”',
-    trigger: { weekday: 2, period: 'morning', minDay: 2, locationId: 'classroom' },
+    text: '周一下午的数学课，陈老师抱着一摞刚批完的练习册走进教室：“哪位同学愿意帮我把练习册按小组发下去？发完再回到座位跟大家一起看第三题。”',
+    trigger: { weekday: 0, period: 'afternoon', minDay: 2, locationId: 'classroom' },
     teacherEvent: true,
     repeat: 'once',
     choices: [
@@ -279,10 +279,10 @@ export const EVENTS: EventDef[] = [
   {
     id: 'chinese-expression',
     title: '语文课的表达练习',
-    text: '周一上午的语文课，林老师请大家合上课本，用自己的话说一说对这篇课文的理解：“不用怕说错，重要的是把想法讲清楚。”',
+    text: '周三下午的语文课，林老师请大家合上课本，用自己的话说一说对这篇课文的理解：“不用怕说错，重要的是把想法讲清楚。”',
     trigger: {
-      weekday: 0,
-      period: 'morning',
+      weekday: 2,
+      period: 'afternoon',
       minDay: 6,
       locationId: 'classroom',
       requires: [{ type: 'statAtLeast', stat: 'knowledge', value: 15 }],
@@ -310,8 +310,8 @@ export const EVENTS: EventDef[] = [
   {
     id: 'english-word-challenge',
     title: '英语课的单词挑战',
-    text: '周二上午的英语课上，周老师写完单词卡，笑着问：“有没有同学愿意上来挑战一下？把这三张词卡拼成一句通顺的话。没准备好也没关系，先看看别人怎么做也行。”',
-    trigger: { weekday: 1, period: 'morning', minDay: 7, locationId: 'classroom' },
+    text: '周二下午的英语课上，周老师写完单词卡，笑着问：“有没有同学愿意上来挑战一下？把这三张词卡拼成一句通顺的话。没准备好也没关系，先看看别人怎么做也行。”',
+    trigger: { weekday: 1, period: 'afternoon', minDay: 7, locationId: 'classroom' },
     teacherEvent: true,
     repeat: 'once',
     choices: [

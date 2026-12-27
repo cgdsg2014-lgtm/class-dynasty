@@ -19,7 +19,7 @@ try{
  const ui=()=>ev(`(()=>{const marker=document.getElementById('teacher-marker'); const c=document.querySelector('#game-root canvas'); const r=c.getBoundingClientRect(); const m=document.querySelector('.map-wrap').getBoundingClientRect(); return {vw:innerWidth,vh:innerHeight,period:document.getElementById('period').textContent,classState:document.getElementById('class-state').textContent,marker:marker.hidden?'hidden':marker.innerText.replace(/\\s+/g,' '),markerTitle:marker.title,canvas:{x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height)},map:{x:Math.round(m.x),y:Math.round(m.y),w:Math.round(m.width),h:Math.round(m.height)},docScroll:document.documentElement.scrollHeight,drawerOpen:document.getElementById('drawer').classList.contains('is-open'),log:document.getElementById('log').innerText.split('\\n').filter(Boolean).slice(-6)};})()`);
  await send('Runtime.enable'); await send('Page.enable');
  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'});
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'});
  await waitFor("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(500);
  console.log('first', JSON.stringify(await ui()));
  await shot('N1-landscape-first-run');

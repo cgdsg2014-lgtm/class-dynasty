@@ -4,7 +4,8 @@
  */
 import { getDailyGuidance, type GuidanceAction, type GuidanceStep, type GuidanceTab } from '../core/guidance';
 import { getWeekdayIndex } from '../core/engine';
-import { classSessionFor } from '../content/classLife';
+import { classSessionAt } from '../content/classLife';
+import { getClockMinutes, isLunchWindow } from '../core/clock';
 import { getTeacher } from '../content/teachers';
 import { type GameContent, type GameState } from '../core/types';
 import { button, el } from './dom';
@@ -69,7 +70,7 @@ export function renderGuideView(
 ): void {
   const guide = getDailyGuidance(state, content);
   const weekday = getWeekdayIndex(state, content);
-  const session = classSessionFor(weekday, state.period);
+  const session = state.period === 'afterSchool' ? null : classSessionAt(weekday, getClockMinutes(state));
   const nodes: Array<Node | string> = [];
 
   nodes.push(el('h2', { className: 'pane-title', text: '今日指引' }));
@@ -77,7 +78,7 @@ export function renderGuideView(
   nodes.push(
     el('p', {
       className: 'hint-line',
-      text: `上午/下午是上课时间，班主任会在讲台；放学后是自由活动。每个时段 AP 用完后才能进入下一时段。`,
+      text: '时间会自动流逝；打开面板、对话或事件时会暂停。上午/下午/课后三个规则阶段各发一次 AP；18:00 后可主动睡觉，22:00 自动睡觉进入下一天。',
     }),
   );
 
@@ -147,14 +148,17 @@ export function renderGuideView(
   }
   const lunch = state.school.lunch;
   if (lunch !== undefined && lunch.day === state.day) {
+    const lunchClock = getClockMinutes(state);
     const lunchText =
-      state.period === 'morning'
-        ? '午餐：上午结束后可以到食堂吃午饭（额外恢复精力 +15，不强制，不吃饭不扣分）。'
-        : lunch.status === 'eaten'
-          ? '午餐：今天已经在食堂吃过午饭。'
-          : lunch.status === 'skipped'
-            ? '午餐：今天没去食堂；不会扣纪律/评价/关系。'
-            : '午餐：下午可以去食堂吃午饭（额外恢复精力 +15）；不吃饭不会受罚。';
+      lunch.status === 'eaten'
+        ? '午餐：今天已经在食堂吃过午饭。'
+        : lunch.status === 'skipped'
+          ? '午餐：今天没去食堂；不会扣纪律/评价/关系。'
+          : isLunchWindow(lunchClock)
+            ? '午餐：现在可以去食堂吃午饭（额外恢复精力 +15，不强制，不吃饭不扣分）。'
+            : state.period !== 'morning'
+              ? '午餐：下午可以去食堂吃午饭（额外恢复精力 +15）；不吃饭不会受罚。'
+              : '午餐：11:30–12:30 可以去食堂吃午饭（额外恢复精力 +15，不强制，不吃饭不扣分）。';
     nodes.push(el('p', { className: 'hint-line guide-lunch', text: lunchText }));
   }
 
@@ -196,7 +200,7 @@ export function renderGuideView(
 
   nodes.push(el('h3', { className: 'sub-title', text: '接下来可以做什么' }));
   if (guide.steps.length === 0) {
-    nodes.push(el('p', { className: 'muted empty', text: '当前没有必须处理的事。可以自由活动，或进入下一时段。' }));
+    nodes.push(el('p', { className: 'muted empty', text: '当前没有必须处理的事。可以自由活动，或等时间自然流逝。' }));
   } else {
     const list = el('div', { className: 'quest-list guide-list' });
     for (const step of guide.steps) list.append(renderStep(step, state, content, handlers));
@@ -221,13 +225,13 @@ export function renderGuideView(
     el('summary', { text: '新手须知（点击展开）' }),
     el('ul', {}, [
       el('li', { text: 'WASD/方向键移动；点击地面、同学、门或场景物件；靠近后也可以按 E。' }),
-      el('li', { text: '每个时段有行动点（AP）。上午/下午各 2 点，放学后 1 点；用完或想结束当前时段就点「下一时段」。' }),
+      el('li', { text: '时间会自动流逝：每节课 40 分钟 + 10 分钟课间，上午三节、下午三节；打开面板/对话/事件时会暂停。AP 在上午/下午/课后三个规则阶段开始时恢复（2/2/1）。' }),
       el('li', { text: '上午记得在教室——上午结束前未到班会计迟到/缺席并影响纪律与评价。' }),
       el('li', { text: '上课时请坐到教室的空椅子上（点击椅子，或靠近后按 E）；点击椅子/方向键/点击地面起身。下课时仍在教室里却没就座，会记一次课堂纪律提醒（纪律 -1、担当 -1）。' }),
       el('li', { text: '和同学对话每次消耗 1 AP（同一时段每人一次）。在竞选期可以请求支持，A/C 的承诺会直接影响投票。' }),
       el('li', { text: '委托有期限，逾期会失约并影响同学信任与记忆；帮助同学、守信与担当都会被记住。' }),
       el('li', { text: '班长由第 3 天放学后的投票产生；班委、提案、政策与日常纪律在「班级」面板里；课堂发言和投篮在小游戏中。' }),
-      el('li', { text: '存档：每推进一个时段会自动存档；关闭/切到后台时也会尽量自动保存。重要进度仍建议在菜单手动存档或导出备份。' }),
+      el('li', { text: '存档：跨过上课/课间/午餐/放学等时间检查点以及重要事件后会自动存档；关闭/切到后台时也会尽量自动保存。重要进度仍建议在菜单手动存档或导出备份。' }),
     ]),
   ]);
   nodes.push(details);

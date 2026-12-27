@@ -17,7 +17,7 @@ try{
  const waitReady=()=>waitFor("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'ready',30000);
  const clickCanvas=async(fx,fy)=>{const c=await ev(`(()=>{const c=document.querySelector('#game-root canvas');const r=c.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};})()`); const x=c.x+c.w*fx,y=c.y+c.h*fy; await send('Input.dispatchMouseEvent',{type:'mouseMoved',x,y}); await send('Input.dispatchMouseEvent',{type:'mousePressed',x,y,button:'left',clickCount:1}); await send('Input.dispatchMouseEvent',{type:'mouseReleased',x,y,button:'left',clickCount:1});};
  await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'});
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'});
  await waitReady(); await delay(500);
  console.log('first run', JSON.stringify(await ev(`(()=>({version:document.getElementById('version').textContent,guideOpen:document.getElementById('drawer').classList.contains('is-open'),active:document.querySelector('.drawer-pane.is-active')?.dataset.pane,guideSteps:[...document.querySelectorAll('.guide-step .quest-title')].map(e=>e.textContent),teacher:!document.getElementById('teacher-marker').hidden}))()`)));
  await shot('01-first-run-guide');

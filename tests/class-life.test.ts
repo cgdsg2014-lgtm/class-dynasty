@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advancePeriod, createInitialState } from '../src/core/engine';
+import { advancePeriod, createInitialState, resolveEventChoice } from '../src/core/engine';
 import { newChronicleEntries } from '../src/core/social';
 import { classPhaseLabel, getClassBell, isLessonTime, teacherAtPodium } from '../src/core/classLife';
 import { classSessionFor, CLASS_SESSIONS } from '../src/content/classLife';
@@ -32,8 +32,8 @@ describe('上下课与讲台教师状态', () => {
     expect(getClassBell(s, { ...s, finished: true })).toBeNull();
   });
 
-  it('每周 5 天 × 上午/下午都有课，放学后没有课；每节课都有科目和老师台词', () => {
-    expect(CLASS_SESSIONS).toHaveLength(10);
+  it('每周 5 天 × 上午三节/下午三节，放学后没有课；每节课都有科目和老师台词', () => {
+    expect(CLASS_SESSIONS).toHaveLength(30);
     for (let weekday = 0; weekday < 5; weekday += 1) {
       for (const period of ['morning', 'afternoon'] as const) {
         const session = classSessionFor(weekday, period);
@@ -41,6 +41,9 @@ describe('上下课与讲台教师状态', () => {
         expect(session?.subject.length).toBeGreaterThan(0);
         expect(session?.teacherLine.length).toBeGreaterThan(0);
       }
+    }
+    for (let weekday = 0; weekday < 5; weekday += 1) {
+      expect(CLASS_SESSIONS.filter((item) => item.weekday === weekday).map((item) => item.slot)).toEqual([1, 2, 3, 4, 5, 6]);
     }
     expect(classSessionFor(0, 'afterSchool')).toBeNull();
     expect(classSessionFor(5, 'morning')).toBeNull();
@@ -78,7 +81,10 @@ describe('课堂就座规则', () => {
     expect(corridorStanding.state.school.discipline).toBe(corridorControl.state.school.discipline);
 
     // 下午→放学仍是上课结束，应结算；放学后→次日早晨才是真正的课后，不罚。
-    const afternoon = advancePeriod(base, GAME_CONTENT, { playerSeated: true }).state;
+    const afternoonRaw = advancePeriod(base, GAME_CONTENT, { playerSeated: true }).state;
+    const afternoon = afternoonRaw.currentEventId === 'math-class-helper'
+      ? resolveEventChoice(afternoonRaw, GAME_CONTENT, 'math-listen').state
+      : afternoonRaw;
     const afterSchool = advancePeriod(afternoon, GAME_CONTENT, { playerSeated: true }).state;
     const afterSchoolStanding = advancePeriod(afterSchool, GAME_CONTENT, { playerSeated: false });
     const afterSchoolControl = advancePeriod(afterSchool, GAME_CONTENT, { playerSeated: true });

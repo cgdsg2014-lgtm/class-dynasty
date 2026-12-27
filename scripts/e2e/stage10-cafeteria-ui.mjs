@@ -12,7 +12,7 @@ try{
  const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(ROOT+`\\.tmp\\landscape-shots\\${name}.png`,Buffer.from(r.data,'base64')); console.log('shot',name);};
  const state=()=>ev(`(()=>({loc:document.getElementById('location-name')?.textContent,period:document.getElementById('period')?.textContent,ap:document.getElementById('ap')?.textContent,energy:document.getElementById('energy')?.textContent,actions:[...document.querySelectorAll('.action-item')].map(li=>({id:li.dataset.actionId,disabled:li.querySelector('.action-btn')?.disabled,reason:li.querySelector('.reason')?.textContent||null}))}))()`);
  await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(600);
  await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
  await ev(`document.querySelector('.hud-btn[data-drawer-tab="actions"]')?.click()`); await delay(250);
  await ev("[...document.querySelectorAll('#exits button')].find(b=>b.textContent.includes('走廊'))?.click()"); await delay(350);

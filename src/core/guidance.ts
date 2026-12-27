@@ -7,7 +7,7 @@ import { councilOf, ROLE_INFO } from './council';
 import { getPresentNpcIds, getPendingEvent, getWeekdayIndex, getWeekdayLabel, getWeekNumber } from './engine';
 import { getMood, planForNpc, activityLabel, describeMood } from './social';
 import { questUrgency } from './quests';
-import { classPhaseLabel } from './classLife';
+import { getClockMinutes, scheduleLabelAt } from './clock';
 import { invitationNpcName, invitationText, visibleInvitations } from './invitations';
 import { PERIOD_LABELS, type GameContent, type GameState } from './types';
 
@@ -69,7 +69,7 @@ export function getDailyGuidance(state: GameState, content: GameContent): DailyG
   const locName = content.locations[state.locationId]?.name ?? state.locationId;
   const steps: GuidanceStep[] = [];
   const highlights: string[] = [
-    `第 ${getWeekNumber(state, content)} 周 · ${getWeekdayLabel(weekday)} · ${PERIOD_LABELS[state.period]} · ${classPhaseLabel(state.period)}`,
+    `第 ${getWeekNumber(state, content)} 周 · ${getWeekdayLabel(weekday)} · ${PERIOD_LABELS[state.period]} · ${scheduleLabelAt(getClockMinutes(state))}`,
     `今天上午出勤：${state.school.checkedInDay === state.day ? '已到班' : state.period === 'morning' ? '尚未到班' : '未到班'}`,
     describePoliticsPhase(state),
   ];
@@ -80,7 +80,7 @@ export function getDailyGuidance(state: GameState, content: GameContent): DailyG
       steps.push({
         id: 'event',
         title: `先处理事件：${pending.title}`,
-        detail: '事件处理完之前不能推进时段或做其他行动。',
+        detail: '事件处理完之前时钟会暂停，也不能做其他行动。',
         urgency: 'now',
         action: null,
       });
@@ -218,9 +218,9 @@ export function getDailyGuidance(state: GameState, content: GameContent): DailyG
       steps.push({
         id: 'advance',
         title: '本时段行动点用完了',
-        detail: '进入下一时段后 AP 会恢复。跨日会结算委托逾期、NPC 自主行动并自动存档。',
+        detail: '时间会自动流逝；上午、下午、课后三个规则阶段开始时 AP 会恢复。跨日会结算委托逾期、NPC 自主行动并自动存档。',
         urgency: 'now',
-        action: { type: 'advance' },
+        action: null,
       });
     } else if (pending === null && steps.length < 3 && state.actionPoints > 0) {
       const present = getPresentNpcIds(state, content);

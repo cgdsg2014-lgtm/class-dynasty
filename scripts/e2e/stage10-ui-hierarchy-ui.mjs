@@ -11,7 +11,7 @@ try{
  const wait=async(expr,label,t=20000)=>{const st=Date.now(); while(Date.now()-st<t){try{if(await ev(expr))return;}catch{} await delay(150);} throw new Error('timeout '+label);};
  const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(ROOT+`\\.tmp\\landscape-shots\\${name}.png`,Buffer.from(r.data,'base64')); console.log('shot',name);};
  await send('Runtime.enable'); await send('Page.enable'); await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1.5,mobile:true,screenOrientation:{type:'landscapePrimary',angle:90}});
- await send('Page.navigate',{url:'http://127.0.0.1:4173/'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(500);
+ await send('Page.navigate',{url:'http://127.0.0.1:4173/?manual=1'}); await wait("document.querySelector('#boot-status')?.textContent === 'Phaser 场景已就绪'",'boot'); await delay(500);
  await ev("document.getElementById('btn-drawer-close')?.click()"); await delay(200);
  await ev(`document.querySelector('.hud-btn[data-drawer-tab="class"]')?.click()`); await delay(500);
  console.log('folds:', JSON.stringify(await ev(`(()=>({classFolds:[...document.querySelectorAll('#class-panel details.class-fold')].map(d=>({title:d.querySelector('summary')?.textContent,open:d.open})),councilFolds:[...document.querySelectorAll('#council-panel details.class-fold')].map(d=>({title:d.querySelector('summary')?.textContent,open:d.open})),summaryTabIndex:document.querySelector('#class-panel details.class-fold summary')?.tabIndex}))()`)));

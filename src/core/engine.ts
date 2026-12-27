@@ -63,6 +63,16 @@ import {
   runPoliticsTick,
 } from './politics';
 import { applyClassroomStandingPenalty } from './classLife';
+import {
+  AFTERNOON_START_CLOCK,
+  AFTER_SCHOOL_START_CLOCK,
+  DAY_END_CLOCK,
+  LUNCH_END_CLOCK,
+  LUNCH_START_CLOCK,
+  SCHOOL_END_CLOCK,
+  getClockMinutes,
+  isLunchWindow,
+} from './clock';
 import { applyLibraryActionFollowUp } from './library';
 import { completeTutorialStep, defaultTutorial } from './tutorial';
 import { applyCafeteriaActionFollowUp, closeLunchAtEvening, settleLunchAtNoon } from './lunch';
@@ -173,6 +183,7 @@ export function createInitialState(content: GameContent): GameState {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     day: baseDay,
     period,
+    clockMinutes: 450,
     locationId: content.config.startLocationId,
     actionPoints: content.config.actionPoints[period],
     player: { name: '玩家', energy: 70, knowledge: 10, influence: 15 },
@@ -267,6 +278,8 @@ export interface AdvancePeriodOptions {
    * 不传表示不做课堂就座结算（旧测试/纯规则调用）；UI 会传入实际座位状态。
    */
   playerSeated?: boolean;
+  /** 自动时钟在同一分钟边界调用时保留当前分钟，不要把时钟重置为时段起点。 */
+  preserveClock?: boolean;
 }
 
 export function advancePeriod(
@@ -341,7 +354,17 @@ export function advancePeriod(
     next = { ...next, period: NEXT_PERIOD[state.period] };
   }
 
-  next = { ...next, actionPoints: content.config.actionPoints[next.period] };
+  next = {
+    ...next,
+    actionPoints: content.config.actionPoints[next.period],
+    clockMinutes: options.preserveClock === true
+      ? getClockMinutes(next)
+      : next.period === 'morning'
+        ? 450
+        : next.period === 'afternoon'
+          ? AFTERNOON_START_CLOCK
+          : SCHOOL_END_CLOCK,
+  };
 
   // ---- Stage 8：出勤/纪律、班委治理与既有社会政治模拟 ----
   if (state.period === 'morning' && next.period === 'afternoon') {
@@ -513,7 +536,7 @@ export function getPresentNpcIds(state: GameState, content: GameContent): string
     if (plan !== null && plan.locationId === state.locationId) ids.push(def.id);
   }
   // Stage 10.x：午饭时同学C会来食堂（不改其原有日程，避免破坏既有竞选/委托路线）。
-  if (state.locationId === 'cafeteria' && state.period === 'afternoon' && state.npcs.some((npc) => npc.id === 'npc-c') && !ids.includes('npc-c')) {
+  if (state.locationId === 'cafeteria' && (state.period === 'afternoon' || isLunchWindow(getClockMinutes(state))) && state.npcs.some((npc) => npc.id === 'npc-c') && !ids.includes('npc-c')) {
     ids.push('npc-c');
   }
   return ids;
@@ -668,13 +691,18 @@ function extraActionReason(state: GameState, content: GameContent, action: Actio
   if (action.requiresCampaignPhase === true && state.politics.phase !== 'campaign') {
     return '只有在班长竞选期间才能这么做';
   }
-  if (action.id === 'cafeteria-eat') {
-    if (state.period !== 'afternoon') return '午饭时间在下午（上午结束后）';
-    if (state.school.lunch?.day === state.day && state.school.lunch.status === 'eaten') return '今天已经吃过午餐了';
-  }
-  if (action.id === 'cafeteria-table') {
-    if (state.period !== 'afternoon') return '午饭时间（下午）才能和同学同桌';
-    if (state.school.lunch?.day === state.day && state.school.lunch.interactionDone === true) return '今天已经和同学同桌聊过了';
+  if (action.id === 'cafeteria-eat' || action.id === 'cafeteria-table') {
+    const clock = getClockMinutes(state);
+    const todaysLunch = state.school.lunch?.day === state.day ? state.school.lunch : undefined;
+    const manualAfternoonLunch = state.period === 'afternoon' && todaysLunch?.status === 'available';
+    if (todaysLunch?.status === 'eaten') return '今天已经吃过午餐了';
+    const insideLunch = isLunchWindow(clock) || manualAfternoonLunch;
+    if (!insideLunch) {
+      return action.id === 'cafeteria-eat'
+        ? '午饭时间在下午（11:30–12:30）'
+        : '午饭时间（11:30–12:30）才能和同学同桌';
+    }
+    if (action.id === 'cafeteria-table' && todaysLunch?.interactionDone === true) return '今天已经和同学同桌聊过了';
   }
   if (action.id === 'home-pack-bag' || action.id === 'home-recall') {
     if (state.period !== 'afterSchool') return '这件事适合放学回家后做';
@@ -996,6 +1024,95 @@ export function resolveEventChoice(
   }
 
   return { state: next, events, error: null };
+}
+
+// ---------------------------------------------------------------------------
+// Stage 1.0.x：连续游戏时钟
+// ---------------------------------------------------------------------------
+
+export interface AdvanceClockOptions {
+  /** true 时把当前时间当作“手动模式”，仅用于旧 E2E 兼容；默认按真实时钟边界处理。 */
+  preserveClock?: boolean;
+}
+
+/**
+ * 按分钟推进游戏内时钟；跨过午餐/下午/课后/22:00 时自动调用现有规则边界。
+ * 注意：这里不改变 AP 的发放节点；AP 仍由 advancePeriod 在上午/下午/课后开始时发放。
+ */
+export function advanceClockMinutes(
+  state: GameState,
+  content: GameContent,
+  minutes = 1,
+  options: AdvanceClockOptions = {},
+): RuleResult {
+  if (state.finished) return fail(state, '本学期已结束');
+  if (state.currentEventId !== null) return fail(state, '请先处理当前事件');
+  let next = state;
+  let remaining = Math.max(0, Math.floor(minutes));
+  const events: RuleEvent[] = [];
+  if (options.preserveClock === true) return { state: next, events, error: null };
+
+  let guard = 0;
+  while (remaining > 0 && guard < 30) {
+    guard += 1;
+    if (next.finished || next.currentEventId !== null) break;
+    const clock = getClockMinutes(next);
+    if (clock >= DAY_END_CLOCK) {
+      // 已到 22:00：强制睡觉（若还没睡）；睡觉后当天结束，不再继续消耗剩余分钟。
+      if (next.period === 'afterSchool') {
+        const slept = sleepToNextDay(next, content);
+        if (slept.error === null) {
+          next = slept.state;
+          events.push(...slept.events);
+        }
+      }
+      break;
+    }
+    const boundaries = [LUNCH_START_CLOCK, LUNCH_END_CLOCK, AFTERNOON_START_CLOCK, AFTER_SCHOOL_START_CLOCK, SCHOOL_END_CLOCK, DAY_END_CLOCK]
+      .filter((point) => point > clock)
+      .sort((a, b) => a - b);
+    const boundary = boundaries[0] ?? DAY_END_CLOCK;
+    const target = Math.min(clock + remaining, boundary);
+    next = { ...next, clockMinutes: target };
+    remaining -= target - clock;
+    if (target !== boundary) continue;
+
+    if (boundary === LUNCH_START_CLOCK) {
+      next = settleLunchAtNoon(next);
+    } else if (boundary === LUNCH_END_CLOCK) {
+      next = closeLunchAtEvening(next);
+    } else if (boundary === AFTERNOON_START_CLOCK) {
+      const moved = advancePeriod(next, content, { preserveClock: true });
+      if (moved.error !== null) break;
+      next = moved.state;
+      events.push(...moved.events);
+    } else if (boundary === AFTER_SCHOOL_START_CLOCK) {
+      const moved = advancePeriod(next, content, { preserveClock: true });
+      if (moved.error !== null) break;
+      next = moved.state;
+      events.push(...moved.events);
+    } else if (boundary === SCHOOL_END_CLOCK) {
+      // 18:00 正式放学：此时才结算第 3/13/23 天竞选（16:00 只进入课后规则阶段，不提前投票）。
+      if (next.period === 'afterSchool') next = runPoliticsTick(next, content);
+    } else if (boundary === DAY_END_CLOCK) {
+      const slept = sleepToNextDay(next, content);
+      if (slept.error !== null) break;
+      next = slept.state;
+      events.push(...slept.events);
+      break;
+    }
+  }
+  next = completeTutorialStep(next, 'first_advance');
+  return { state: next, events, error: null };
+}
+
+/** 主动睡觉：必须已到课后规则时段且 18:00 后；22:00 由时钟强制调用。 */
+export function sleepToNextDay(state: GameState, content: GameContent): RuleResult {
+  if (state.finished) return fail(state, '本学期已结束');
+  if (state.currentEventId !== null) return fail(state, '请先处理当前事件');
+  if (state.period !== 'afterSchool') return fail(state, '现在还没到睡觉时间');
+  if (getClockMinutes(state) < SCHOOL_END_CLOCK) return fail(state, '18:00 放学后才可以睡觉');
+  return advancePeriod(state, content, { playerSeated: true });
 }
 
 // ---------------------------------------------------------------------------
