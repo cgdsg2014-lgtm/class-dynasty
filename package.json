@@ -71,6 +71,10 @@
     },
     "portable": {
       "artifactName": "ClassDynasty-Portable-${version}.${ext}"
-    }
+    },
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ]
   }
 }

@@ -9,6 +9,8 @@
 **在线游玩（iPhone/iPad Safari 可直接打开，无需安装或 App Store）：** <https://cgdsg2014-lgtm.github.io/class-dynasty/>  
 在 Safari 中点「分享」→「添加到主屏幕」，即可像 App 一样从主屏幕启动。
 
+**1.0.4 安装包下载（123 云盘，永久）：** <https://1831496483.share.123pan.cn/123pan/iL76jv-tv0XH>（电脑 Setup + 安卓 APK；蓝奏云免费单文件限 100MB，电脑安装包改放 123）
+
 ![教室样板](docs/assets/classroom-sample.png)
 
 ## 1. 快速开始
