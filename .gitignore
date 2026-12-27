@@ -1,0 +1,26 @@
+node_modules/
+dist/
+.vite/
+coverage/
+*.local
+.DS_Store
+Thumbs.db
+# 未来 Android/Windows 发布物的密钥与产物，不提交
+*.jks
+*.keystore
+keystore.properties
+release/
+
+# Stage 8 本地构建/临时产物（不要上传到公开仓库）
+.tmp/
+release-fix/
+android/.gradle/
+android/app/build/
+android/local.properties
+*.tsbuildinfo
+*.log
+.DS_Store
+# 公开源码仓库不包含旧交接副本、AI 试验素材、人工评审用角色源表
+handoff/
+docs/experiments/
+docs/review/

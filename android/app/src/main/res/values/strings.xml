@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">班级王朝</string>
+    <string name="title_activity_main">班级王朝</string>
+    <string name="package_name">com.classdynasty.game</string>
+    <string name="custom_url_scheme">com.classdynasty.game</string>
+</resources>

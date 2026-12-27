@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#1f3a2e" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="班级王朝" />
+    <meta name="apple-mobile-web-app-id" content="class-dynasty-pwa" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>班级王朝 · 校园社会模拟</title>
+  </head>
+  <body>
+    <div id="app">
+      <div class="game-shell">
+        <div class="stage-frame">
+          <header class="hud hud-top">
+            <div class="hud-brand">
+              <div class="brand-line">
+                <h1>班级王朝</h1>
+                <span class="brand-en">CLASS DYNASTY</span>
+              </div>
+              <span id="art-badge" class="art-badge">教室重制 · 墨绿书院</span>
+            </div>
+
+            <div class="hud-status">
+              <span class="hud-chip">
+                <span class="chip-label">DAY</span>
+                <strong id="day">第 1 天</strong>
+                <span class="chip-sep">·</span>
+                <span id="weekday">周一</span>
+                <span class="chip-sep">·</span>
+                <span id="period">上午</span>
+              </span>
+              <span class="hud-chip">
+                <span class="chip-label">地点</span>
+                <strong id="location-name">教室</strong>
+              </span>
+              <span class="hud-chip">
+                <span class="chip-label">课堂</span>
+                <strong id="class-state">上课中</strong>
+              </span>
+              <span class="hud-chip">
+                <span class="chip-label">AP</span>
+                <strong id="ap">2/2</strong>
+              </span>
+              <span class="hud-chip">
+                <span class="chip-label">精力</span>
+                <strong id="energy">70</strong>
+              </span>
+              <span class="hud-chip">
+                <span class="chip-label">学业</span>
+                <strong id="knowledge">10</strong>
+              </span>
+              <span class="hud-chip">
+                <span class="chip-label">影响力</span>
+                <strong id="influence">15</strong>
+              </span>
+            </div>
+
+            <nav class="hud-nav" aria-label="功能面板">
+              <button id="btn-drawer-guide" class="hud-btn" data-drawer-tab="guide" type="button">今日</button>
+              <button id="btn-drawer-people" class="hud-btn" data-drawer-tab="people" type="button">人物</button>
+              <button id="btn-drawer-class" class="hud-btn" data-drawer-tab="class" type="button">班级</button>
+              <button id="btn-drawer-quest" class="hud-btn" data-drawer-tab="quest" type="button">任务</button>
+              <button id="btn-drawer-actions" class="hud-btn" data-drawer-tab="actions" type="button">行动</button>
+              <button id="btn-drawer-log" class="hud-btn" data-drawer-tab="log" type="button">记录</button>
+              <button id="btn-drawer-menu" class="hud-btn" data-drawer-tab="menu" type="button">菜单</button>
+            </nav>
+          </header>
+
+          <div class="map-wrap">
+            <div id="game-root" class="game-root" aria-label="教室场景（像素风俯视角地图）"></div>
+
+            <!-- 课堂状态：任课老师（教师立绘素材到位前用状态牌标示课堂中；点击查看老师台词） -->
+            <div id="teacher-marker" class="teacher-marker" role="button" tabindex="0" aria-label="查看任课老师" hidden>
+              <span class="teacher-marker-badge">师</span>
+              <span class="teacher-marker-copy"><strong id="teacher-marker-name">班主任</strong><span id="teacher-marker-detail">讲课中</span></span>
+            </div>
+
+            <section id="event-box" class="event-box" aria-label="事件" role="dialog" aria-modal="true">
+              <div class="event-frame">
+                <div class="event-ribbon">EVENT</div>
+                <div id="event-panel"></div>
+              </div>
+            </section>
+
+            <section id="dialogue-box" class="dialogue-box" aria-label="对话" role="dialog" aria-modal="true">
+              <div class="dialogue-frame">
+                <div id="dialogue-panel"></div>
+              </div>
+            </section>
+
+            <section id="semester-box" class="semester-box" hidden role="dialog" aria-modal="true" aria-label="学期总结">
+              <div class="semester-frame">
+                <div id="semester-panel"></div>
+              </div>
+            </section>
+
+            <div id="rotate-hint" class="rotate-hint" role="status" aria-live="polite">
+    <div class="rotate-card">
+      <strong>请把设备横过来</strong>
+      <p>《班级王朝》为横屏设计；旋转设备后即可继续。</p>
+    </div>
+  </div>
+
+  <div id="save-lock-overlay" class="save-lock-overlay" role="alertdialog" aria-modal="true" aria-labelledby="save-lock-title" aria-describedby="save-lock-text" hidden>
+    <div class="save-lock-card">
+      <p class="save-lock-kicker">存档保护</p>
+      <h2 id="save-lock-title">另一个标签页正在使用存档</h2>
+      <p id="save-lock-text" class="save-lock-text">为避免两个标签页互相覆盖，本页暂时不能保存。请关闭另一个正在游玩《班级王朝》的标签页，再点“重新检测”。</p>
+      <p class="save-lock-hint">如果另一个页面已经关闭，也可以直接重新检测；重新检测后会读取最新的自动档。</p>
+      <div class="button-row">
+        <button id="btn-retry-save-lock" class="choice-btn" type="button">重新检测</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tutorial-tip" class="tutorial-tip" role="status" aria-live="polite" hidden>
+              <strong class="tutorial-tip-title">小贴士</strong>
+              <span id="tutorial-tip-text" class="tutorial-tip-text"></span>
+            </div>
+            <div id="toast" class="toast" role="status" aria-live="polite"></div>
+            <div id="class-banner" class="class-banner" role="status" aria-live="polite" hidden>
+              <span id="class-banner-title" class="class-banner-title"></span>
+              <span id="class-banner-text" class="class-banner-text"></span>
+            </div>
+
+            <aside id="drawer" class="drawer" aria-label="功能面板">
+              <div class="drawer-head">
+                <div class="drawer-tabs" role="tablist" aria-label="面板分类">
+                  <button class="drawer-tab" data-drawer-tab="guide" type="button">今日</button>
+                  <button class="drawer-tab" data-drawer-tab="people" role="tab" type="button">人物</button>
+                  <button class="drawer-tab" data-drawer-tab="class" role="tab" type="button">班级</button>
+                  <button class="drawer-tab" data-drawer-tab="quest" role="tab" type="button">任务</button>
+                  <button class="drawer-tab" data-drawer-tab="actions" role="tab" type="button">行动</button>
+                  <button class="drawer-tab" data-drawer-tab="log" role="tab" type="button">记录</button>
+                  <button class="drawer-tab" data-drawer-tab="menu" role="tab" type="button">菜单</button>
+                </div>
+                <button id="btn-drawer-close" class="drawer-close" type="button" aria-label="关闭面板">×</button>
+              </div>
+              <div class="drawer-body">
+                <section class="drawer-pane" data-pane="guide">
+                  <div id="guide-panel"></div>
+                </section>
+
+                <section class="drawer-pane" data-pane="people">
+                  <h2 class="pane-title">班级阵营</h2>
+                  <div id="power-summary"></div>
+                  <h2 class="pane-title">在场同学</h2>
+                  <ul id="present-npcs" class="npc-list"></ul>
+                </section>
+
+                <section class="drawer-pane" data-pane="class">
+                  <div id="class-panel"></div>
+                  <div id="council-panel"></div>
+                </section>
+
+                <section class="drawer-pane" data-pane="quest">
+                  <div id="quest-panel"></div>
+                </section>
+
+                <section class="drawer-pane" data-pane="actions">
+                  <h2 class="pane-title">行动</h2>
+                  <p id="location-description" class="location-description"></p>
+                  <h3 class="sub-title">出口</h3>
+                  <div id="exits" class="chip-row"></div>
+                  <h3 class="sub-title">当前行动</h3>
+                  <ul id="actions" class="action-list"></ul>
+                </section>
+
+                <section class="drawer-pane" data-pane="log">
+                  <h2 class="pane-title">行动记录</h2>
+                  <ol id="log" class="log"></ol>
+                </section>
+
+                <section class="drawer-pane" data-pane="menu">
+                  <h2 class="pane-title">存档与菜单</h2>
+                  <div class="button-row">
+                    <button id="btn-save-manual" type="button">手动存档</button>
+                    <button id="btn-load-manual" type="button">读手动档</button>
+                    <button id="btn-load-auto" type="button">读自动档</button>
+                  </div>
+                  <div class="button-row">
+                    <button id="btn-export" type="button">导出当前进度</button>
+                    <button id="btn-copy-save" type="button">复制存档文本</button>
+                    <button id="btn-import" type="button">导入到自动档</button>
+                    <input id="import-file" type="file" accept="application/json,.json" hidden />
+                  </div>
+                  <div class="button-row">
+                    <button id="btn-new" type="button">新游戏</button>
+              <button id="btn-tutorial-review" type="button">重看教程</button>
+                  </div>
+                  <h2 class="pane-title audio-title">音频设置</h2>
+                  <div class="button-row audio-row">
+                    <button id="btn-audio-music" type="button" aria-pressed="true">音乐：开</button>
+                    <button id="btn-audio-sfx" type="button" aria-pressed="true">音效：开</button>
+                  </div>
+                  <label class="audio-volume-label" for="audio-volume">主音量 <span id="audio-volume-label">60</span>%</label>
+                  <input id="audio-volume" class="audio-volume" type="range" min="0" max="100" step="5" value="60" />
+                  <p class="hint-line">全部音频由本项目原创 WebAudio 合成（无外部音频素材）。首次点击/触摸后才会播放，符合 iOS Safari 手势限制；设置保存在本机。</p>
+                  <div id="ios-install-hint" class="ios-install-hint" hidden>
+                    <strong>iPhone / iPad 安装提示</strong>
+                    <p>用 Safari 打开本页后，点「分享」→「添加到主屏幕」；之后从主屏幕图标进入，就会像 App 一样横屏游玩。</p>
+                    <div class="button-row"><button id="btn-ios-install-dismiss" type="button">知道了</button></div>
+                  </div>
+                  <p class="hint-line" id="pwa-status">离线缓存状态：检测中…</p>
+                  <p class="meta-line">
+                    <span id="week">第 1 周</span><span class="sep">·</span><span id="version">版本 1.0.0</span>
+                  </p>
+                  <p class="hint-line" id="save-status" role="status" aria-live="polite">存档状态：启动中…</p>
+                  <div id="confirm-bar" class="confirm-bar" role="alertdialog" aria-modal="false" aria-live="assertive" hidden>
+                    <p id="confirm-text" class="confirm-text"></p>
+                    <div class="button-row">
+                      <button id="btn-confirm-yes" class="choice-btn" type="button">确认</button>
+                      <button id="btn-confirm-no" class="choice-btn" type="button">取消</button>
+                    </div>
+                  </div>
+                  <p class="save-note">每个时段推进后自动存档；关闭/切到后台时也会尝试自动保存（仍建议重要进度手动存档或导出备份）。新游戏不会删除已有存档；读档/导入前会先确认。</p>
+                  <p class="meta-line"><span id="boot-status" class="boot-badge">场景启动中…</span></p>
+                </section>
+              </div>
+            </aside>
+
+            <section id="minigame-box" class="minigame-box" aria-label="小游戏" role="dialog" aria-modal="true"></section>
+          </div>
+
+          <footer class="hud hud-bottom">
+            <span class="hud-hint">WASD / 方向键移动 · 点击同学 / 场景物件 / 门互动 · 「班级」面板可参选、演讲、查看民调 · 「任务」查看委托</span>
+            <button id="btn-next" class="next-btn" type="button">下一时段 ▸</button>
+          </footer>
+        </div>
+        <p class="footnote">
+          场景美术：教室「午后 · 墨绿书院」+ 走廊 / 操场 / 教师办公室 / 玩家家中 / 图书馆 / 天台（既有原创程序像素素材，未重绘）。玩法：三人班长竞选 · 公开演讲/走廊策略/真实投票 · 同学委托与记忆 · NPC 自主日程 · 课堂发言小游戏「三席说服」。
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
