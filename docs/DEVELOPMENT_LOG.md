@@ -473,3 +473,9 @@ pm run build 通过。
 - 测试：27 文件/214 项；新增 year-review E2E（第1学年小评→第41天）；final-ending E2E 改为 12 学期/240 校日；自动时钟、床边睡觉、21:59 宵禁 E2E 继续通过。
 - 版本 1.0.3；Windows/Android 1.0.3 产物重建；Pages run 见 Actions。
 - 未做：行动分钟消耗、课堂小游戏/教师逐分钟AI、7→4降噪、真机。
+
+## 1.0.4 — 走廊食堂入口（2026-12-27，当前状态）
+
+- 用户指出食堂有场景/按钮但没有入口门：走廊底部操场与家之间新增原创像素「食堂」门（取餐窗口+餐盘+牌匾+地垫），由 generate_scenes_v4.py 重新生成 corridor.png；sceneLayouts corridor 增加 cafeteria 出口区 (146,222)-(206,287)；食堂场景原有“走廊”门保留。
+- 新增 scene-layouts 测试断言走廊食堂门位置与食堂返回出口；新增 corridor-cafeteria-door E2E：走廊点击新门→食堂，console errors 0；截图 .tmp/landscape-shots/C1-corridor-cafeteria-door.png。
+- 全量 27 文件/215 tests；版本 1.0.4；存档 v5 不变。

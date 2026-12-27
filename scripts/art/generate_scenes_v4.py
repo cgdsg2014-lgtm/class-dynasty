@@ -330,6 +330,30 @@ def make_corridor() -> Image.Image:
     # playground mat
     _corridor_mat(img, 72, 120, 222, 233, color=(54, 102, 72, 255), gold=GOLD_HI)
 
+    # -- cafeteria portal (bottom, between playground and home)
+    cx1, cx2 = 146, 206
+    R(d, cx1 - 2, 234, cx2 + 2, 288, alpha(INK, 100))
+    R(d, cx1, 232, cx2, 288, WOOD_DEEP)
+    R(d, cx1 + 2, 234, cx2 - 2, 250, WOOD_MID)
+    R(d, cx1 + 2, 234, cx2 - 2, 235, WOOD_HI)
+    R(d, cx1 + 4, 252, cx2 - 4, 287, (139, 86, 54, 255))
+    d.rectangle([cx1 + 4, 252, cx2 - 4, 287], outline=INK_SOFT)
+    # warm serving hatch with three lunch trays
+    R(d, cx1 + 7, 254, cx2 - 7, 264, (255, 215, 140, 255))
+    d.rectangle([cx1 + 7, 254, cx2 - 7, 264], outline=WOOD_DEEP)
+    for tx, col in ((cx1 + 14, RED_HI), (cx1 + 28, GOLD_HI), (cx1 + 42, TEAL_MID)):
+        R(d, tx, 259, tx + 8, 262, (248, 236, 210, 255))
+        R(d, tx + 2, 257, tx + 6, 259, col)
+    line(d, cx1 + 10, 256, cx1 + 20, 256, (255, 250, 225, 180))
+    # lower panels + knob
+    for bx1, bx2 in ((cx1 + 10, cx2 - 38), (cx1 + 32, cx2 - 10)):
+        d.rectangle([bx1, 268, bx2, 282], fill=(116, 62, 46, 255), outline=WOOD_DARK)
+        R(d, bx1 + 2, 270, bx2 - 2, 271, (182, 112, 80, 255))
+    R(d, cx2 - 14, 269, cx2 - 12, 272, GOLD_HI)
+    plaque(img, "食堂", (cx1 + cx2) // 2, 242, size=12, fg=GOLD_HI, bg=(102, 62, 38, 255), border=GOLD, pad_x=5, pad_y=1)
+    # cafeteria mat: warm wood with tray motif
+    _corridor_mat(img, cx1 + 8, cx2 - 8, 222, 233, color=(104, 66, 44, 255), gold=GOLD_HI)
+
     # -- home door (center bottom)
     hx = 246
     R(d, 214, 234, 278, 288, alpha(INK, 100))

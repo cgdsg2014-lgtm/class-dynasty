@@ -1,6 +1,6 @@
 {
   "name": "class-dynasty",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "type": "module",
   "description": "班级王朝：校园生活模拟与班级权力策略游戏（Web/PWA + Electron Windows + Capacitor Android 外壳）",

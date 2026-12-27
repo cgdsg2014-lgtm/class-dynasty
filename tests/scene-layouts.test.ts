@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 import { isWalkable, type BoundsRect, type SolidRect } from '../src/game/classroomLayout';
 import { SCENE_LAYOUTS, type ScenePoint } from '../src/game/sceneLayouts';
 
@@ -69,5 +69,13 @@ describe('七场景布局（走廊/操场/办公室/家中/图书馆/食堂/天�
         expect(Math.hypot(point.x - layout.spawn.x, point.y - layout.spawn.y), `${layout.theme} spawn vs spot`).toBeGreaterThan(10);
       }
     }
+  });
+
+  it('走廊在操场与家之间有食堂入口，食堂也有返回走廊的出口', () => {
+    const door = SCENE_LAYOUTS['corridor']!.exits.find((exit) => exit.locationId === 'cafeteria');
+    expect(door).toBeDefined();
+    expect(door!.x1).toBeGreaterThanOrEqual(140);
+    expect(door!.x2).toBeLessThanOrEqual(210);
+    expect(SCENE_LAYOUTS['cafeteria']!.exits.some((exit) => exit.locationId === 'corridor')).toBe(true);
   });
 });

@@ -63,6 +63,8 @@ export const SCENE_LAYOUTS: Record<string, SceneLayout> = {
       { locationId: 'office', x1: 212, y1: 24, x2: 276, y2: 100 },
       { locationId: 'library', x1: 376, y1: 24, x2: 440, y2: 100 },
       { locationId: 'playground', x1: 58, y1: 222, x2: 134, y2: 287 },
+      // Stage 1.0.4：走廊新增食堂入口（底部，操场与家之间），不再是“只有按钮没有门”。
+      { locationId: 'cafeteria', x1: 146, y1: 222, x2: 206, y2: 287 },
       { locationId: 'home', x1: 214, y1: 222, x2: 278, y2: 287 },
       { locationId: 'rooftop', x1: 372, y1: 221, x2: 440, y2: 287 },
     ],
