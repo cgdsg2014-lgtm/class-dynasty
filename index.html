@@ -182,6 +182,11 @@
 
                 <section class="drawer-pane" data-pane="menu">
                   <h2 class="pane-title">存档与菜单</h2>
+                  <div id="ios-install-hint" class="ios-install-hint" hidden>
+                    <strong>iPhone / iPad 安装提示</strong>
+                    <p>用 Safari 打开本页后，点「分享」→「添加到主屏幕」；之后从主屏幕图标进入，就会像 App 一样横屏游玩。</p>
+                    <div class="button-row"><button id="btn-ios-install-dismiss" type="button">知道了</button></div>
+
                   <div class="button-row">
                     <button id="btn-save-manual" type="button">手动存档</button>
                     <button id="btn-load-manual" type="button">读手动档</button>
@@ -205,11 +210,7 @@
                   <label class="audio-volume-label" for="audio-volume">主音量 <span id="audio-volume-label">60</span>%</label>
                   <input id="audio-volume" class="audio-volume" type="range" min="0" max="100" step="5" value="60" />
                   <p class="hint-line">全部音频由本项目原创 WebAudio 合成（无外部音频素材）。首次点击/触摸后才会播放，符合 iOS Safari 手势限制；设置保存在本机。</p>
-                  <div id="ios-install-hint" class="ios-install-hint" hidden>
-                    <strong>iPhone / iPad 安装提示</strong>
-                    <p>用 Safari 打开本页后，点「分享」→「添加到主屏幕」；之后从主屏幕图标进入，就会像 App 一样横屏游玩。</p>
-                    <div class="button-row"><button id="btn-ios-install-dismiss" type="button">知道了</button></div>
-                  </div>
+</div>
                   <p class="hint-line" id="pwa-status">离线缓存状态：检测中…</p>
                   <p class="meta-line">
                     <span id="week">第 1 周</span><span class="sep">·</span><span id="version">版本 1.0.0</span>

@@ -1,9 +1,21 @@
 # 部署与跨平台交付说明（GitHub Pages / iOS PWA / Android / Windows）
 
-> **Stage 9 / 9.1 更新（2026-12-27，版本 0.4.1）**：生产构建、`npm run verify`（141 tests）、桌面 Chrome 在线/离线、390×844 竖屏与 844×390 / 740×360 横屏 E2E、PWA 自检均通过；Windows Setup/Portable 0.4.1 与 Android debug APK 0.4.1（强制横屏）已重建；Android 无真机/模拟器，iOS 真机未测，GitHub Pages 线上部署尚未执行。详情与产物哈希见 `docs/STAGE9_FINAL_REPORT.md`；ChatGPT 整体意见见 `docs/GPT_FEEDBACK_2026-12-27.md`。下文第 7 节的 0.3.0 数据与旧产物路径为 Stage 8 历史记录；0.4.0 产物已归档到 `release/archive/stage9-0.4.0/`。
+> **1.0.0 / GitHub Pages 已上线（2026-12-27）**
+>
+> - 在线游玩：<https://cgdsg2014-lgtm.github.io/class-dynasty/>
+> - 源码仓库：<https://github.com/cgdsg2014-lgtm/class-dynasty>（公开；Actions 从 `main` 构建并部署）
+> - GitHub Actions：`Deploy web PWA to GitHub Pages`，Node 24 → `npm ci` → `npm run verify` → Pages Artifact；首次 push 因 Pages 未启用失败一次，手动启用 Pages（`build_type=workflow`）后 `workflow_dispatch` 成功。
+> - 当前流程：源码在 `main` 自动构建部署；最近一次成功 run ID `52088983562`。构建产物**不提交**（`.gitignore` 排除 `dist/`、`release/`）。
+> - 1.0.0 在线版本已用桌面 Chrome + iPhone UA 验证：启动、版本 1.0.0、Service Worker scope、菜单安装提示、竖屏旋转提示；**真实 iPhone/iPad 主屏幕模式与真实中国运营商网络未测**。
+> - Vite 在 GitHub Actions 中自动使用 `/class-dynasty/` base；本地/Electron/Android 保持相对 base。`public/manifest.webmanifest` 保持相对 `start_url`/`scope`；`orientation` 已改 `landscape`，另加 iOS 菜单“添加到主屏幕”说明与竖屏旋转提示。
+> - Windows 1.0.0：Setup/Portable 构建，`win-unpacked` 启动/自动存档/重启读档冒烟通过；Android 1.0.0：debug APK 构建成功、无真机/模拟器；详见 `docs/STAGE10_FINAL_REPORT.md`。
+>
+> 下文保留 Stage 9 / 9.1 与更早的历史部署记录，其中“尚未部署/尚未上传”的描述仅代表当时状态。
+
+> **历史记录（Stage 9 / 9.1，版本 0.4.1）**：生产构建、`npm run verify`（141 tests）、桌面 Chrome 在线/离线、390×844 竖屏与 844×390 / 740×360 横屏 E2E、PWA 自检均通过；Windows Setup/Portable 0.4.1 与 Android debug APK 0.4.1（强制横屏）已重建；Android 无真机/模拟器，iOS 真机未测，GitHub Pages 线上部署尚未执行。详情与产物哈希见 `docs/STAGE9_FINAL_REPORT.md`；ChatGPT 整体意见见 `docs/GPT_FEEDBACK_2026-12-27.md`。下文第 7 节的 0.3.0 数据与旧产物路径为 Stage 8 历史记录；0.4.0 产物已归档到 `release/archive/stage9-0.4.0/`。
 
 
-> 重要：本轮**没有**执行任何 GitHub 上传、登录、创建仓库、推送或邮件操作。下面的部署需要你醒来后本人手动完成。
+> 历史说明（Stage 9 时）：当时的轮次**没有**执行 GitHub 上传/推送；1.0.0 已由 DSH 在用户 GitHub 授权后创建公开仓库并自动部署，见文首 1.0.0 记录。下文的手动步骤作为备用参考仍保留。
 
 ## 1. 网页版 / iOS PWA（GitHub Pages 免费方案）
 

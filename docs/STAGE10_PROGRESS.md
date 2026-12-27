@@ -119,6 +119,15 @@
 - 旧系统测试（systems/stage8/semester）加入测试专用教师事件中性结算辅助，避免可选事件阻塞既有路线；新 `tests/teacher-events.test.ts` 5 项（含内容质量：课表对应、教室触发、每学期一次、零惩罚选项）。总 **24 文件 200 tests**。
 - E2E：`stage10-teacher-events-ui.mjs`（新游戏连推至第 3 天上午→数学课小帮手事件→帮助→教师反馈出现在班级面板）0 console error；截图 T1/T2。
 
+### 0.20 1.0.0 正式版与 GitHub Pages 上线（2026-12-27）
+- 版本统一为 1.0.0（package/package-lock/config/UI/Android versionName 1.0.0、versionCode 10000）。
+- Windows Setup/Portable 1.0.0 构建成功，win-unpacked 启动/自动存档/重启读档冒烟通过；Android debug APK 1.0.0 构建成功（无真机/模拟器）。
+- 发布前新增 `tests/full-loop.test.ts` 2 项（不参选/当选完整学期闭环+继续下一学期+再次竞选），总 **25 文件 202 tests**。
+- GitHub Pages：公开仓库 `cgdsg2014-lgtm/class-dynasty`；Vite 在 Actions 自动 base `/class-dynasty/`；Actions Artifact 部署成功；线上地址 `https://cgdsg2014-lgtm.github.io/class-dynasty/`。
+- iOS：新增菜单“添加到主屏幕”说明、竖屏旋转提示；manifest orientation landscape；线上 iPhone UA 检查通过（桌面 Chrome 模拟，非真机）。
+- 960×540/1920×1080 布局检查通过；960×540 修复纵向溢出（横屏断点 520→600px）。
+- 仍未做：真实 iPhone/iPad、Android 真机、Windows 安装向导实装、中国运营商网络实测；详见 `docs/STAGE10_FINAL_REPORT.md` 与 `RELEASE_NOTES_1.0.0.md`。
+
 ### 1. 三师配置与课表映射（第一批）
 - 新增 `src/content/teachers.ts`：数学陈老师（班主任）、语文林老师、英语周老师；集中配置姓名、身份、科目，后续改一处即可。
 - `src/content/classLife.ts`：10 节课表保留原科目分布，只增加 `teacherId`、`sessionKind`；科学→科学活动（陈老师组织）、班会（陈老师主持）。周一至周五：语文/数学、英语/科学活动、数学/语文、英语/班会、科学活动/班会。

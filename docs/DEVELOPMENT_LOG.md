@@ -2,6 +2,13 @@
 
 > 按阶段记录关键决策、交付物与验证结果；正式设计文档缺失时，明确区分「框架默认/示例内容」与「正式设定」。
 
+## 1.0.0 正式版与 GitHub Pages 上线（2026-12-27）
+
+- 版本统一 1.0.0；Windows Setup/Portable、win-unpacked 冒烟通过（自动存档/重启读档）；Android debug APK 1.0.0（versionCode 10000）构建成功；无真机/模拟器。
+- 新增 full-loop 2 项（不参选/当选完整学期→继续→再次竞选）；总 25 文件 202 tests；960×540/1920×1080 检查通过；横屏断点 520→600 修复 960×540 溢出。
+- 创建公开仓库 cgdsg2014-lgtm/class-dynasty，GitHub Actions Artifact 部署成功：https://cgdsg2014-lgtm.github.io/class-dynasty/ 。
+- Vite Actions 自动 base `/class-dynasty/`；iOS 菜单安装提示、竖屏旋转提示、manifest landscape；线上 iPhone UA 模拟检查通过（非真机）。
+- 未验证：真实 iPhone/iPad、Android 真机、Windows 安装向导、中国运营商网络；README/Release Notes 已写明。
 ## Stage 10 教师事件 3 项与内容质量检查（2026-12-27，工作区已实现；未打包）
 
 - 新 EventDef.teacherEvent、EventTrigger.locationId；weekly flag 计数 teacher-events:weekN，最多 2 个/周。

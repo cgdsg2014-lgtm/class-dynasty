@@ -5,7 +5,9 @@
 
 **正式版版本：1.0.0（2026-12-27）**  
 **存档结构：v5，支持从旧版本迁移**  
-**平台：Windows（Electron）、Android（Capacitor）、Web/PWA（可安装到桌面）**
+**平台：Windows（Electron）、Android（Capacitor）、Web/PWA（可安装到桌面）**  
+**在线游玩（iPhone/iPad Safari 可直接打开，无需安装或 App Store）：** <https://cgdsg2014-lgtm.github.io/class-dynasty/>  
+在 Safari 中点「分享」→「添加到主屏幕」，即可像 App 一样从主屏幕启动。
 
 ![教室样板](docs/assets/classroom-sample.png)
 
@@ -83,6 +85,8 @@ npm run preview   # http://127.0.0.1:4173
 6. **学期没有强制终局**：20 校日评价后可以继续下一学期，当前 1.0.0 不设“游戏通关”终点。
 7. **iOS** 未单独打包；使用现有 PWA 路线（移动 Safari 可“添加到主屏幕”），未做 iOS 真机验收。
 8. 存档迁移以项目实际支持的旧版本为准；导入外部 JSON 前建议先手动存档/导出备份。
+9. **iOS / 在线版**：GitHub Pages 已部署，桌面 Chrome 用 iPhone UA 验证了加载、PWA 注册、菜单安装提示和竖屏旋转提示；**真实 iPhone/iPad 的主屏幕独立模式、后台音频、存储清理、分屏和旋转尚未在本环境验收**。`github.io` 在中国大陆不同运营商网络的访问稳定性不保证。
+10. GitHub Pages 版本不提供 Push 通知/后端；不要在生产前端环境变量中放密钥。
 
 ## 6. 问题反馈
 
